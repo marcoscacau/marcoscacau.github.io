@@ -50,7 +50,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acento); outlin
 .logo-sub { font-family: var(--ui); font-weight: 800; text-transform: uppercase; font-size: .6rem; letter-spacing: .1em; color: var(--acento3); margin-top: 3px; }
 .menu { display: flex; align-items: center; gap: .2rem; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
 .menu::-webkit-scrollbar { display: none; }
-.menu a { font-size: .88rem; font-weight: 700; padding: .45rem .48rem; border-radius: 999px; white-space: nowrap; color: var(--suave); }
+.menu a { font-size: .9rem; font-weight: 700; padding: .45rem .62rem; border-radius: 999px; white-space: nowrap; color: var(--suave); }
 .menu a:hover { color: var(--tinta); background: var(--ceu); }
 .menu a.atual { color: var(--tinta); background: var(--lavanda); }
 .topo-assinar { flex: none; background: var(--acento); color: var(--acento-tinta); font-weight: 800; font-size: .88rem; padding: .55rem 1.15rem; border-radius: 999px; }
@@ -111,7 +111,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acento); outlin
 
 /* explore por tema */
 .explore { margin-bottom: 3rem; }
-.temas-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.temas-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .tema-tile { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: var(--ceu); }
 .tema-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
 .tema-tile:hover img { transform: scale(1.05); }
@@ -436,3 +436,11 @@ dialog.busca::backdrop { background: rgba(31, 36, 48, .45); backdrop-filter: blu
   .carrossel .slide, .ponto, .destaque img, .bento img, .manifesto b, .curtir, .curtir .coracao, .tema-tile img, .livro-capa { transition: none; }
   .curtir.pulsa .coracao { animation: none; }
 }
+
+/* Radar Literário: com o sexto tema, a grade do desktop vai a 6 colunas e o menu aperta
+   um pouco para caber o item novo sem cortar o Sobre. Fica no fim do arquivo, como override,
+   para não conflitar com o visual novo nas linhas que ele reescreveu. */
+@media (min-width: 961px) {
+  .temas-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.menu a { font-size: .88rem; padding: .45rem .48rem; }
