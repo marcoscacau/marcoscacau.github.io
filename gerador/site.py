@@ -108,7 +108,9 @@ def compartilhar(i, titulo, rotulo="Compartilhar", pequeno=False):
 </div>'''
 
 # Os temas de cada texto ficam no próprio texto (campo "temas"; o primeiro é o principal).
-ORDEM_TEMAS = ["Física", "Teologia", "Literatura", "Filosofia", "Sociedade"]
+ORDEM_TEMAS = ["Física", "Teologia", "Literatura", "Radar Literário", "Filosofia", "Sociedade"]
+# Apresentação curta de tema que é seção (aparece na página do tema e na prévia do link).
+DESCRICAO_TEMA = {"Radar Literário": "Notícias rápidas do meio literário — livro novo, prêmio, adaptação — com uma linha de leitura minha."}
 COMECE = [str(s).strip() for s in conteudo.lista(CFG.get("comece"))]
 GIRO = [str(s) for s in conteudo.lista(CFG.get("frase_palavras"))] or ["física", "teologia", "literatura", "filosofia", "sociedade"]
 N_DESTAQUES = int(CFG.get("destaques") or 5)                       # quantos textos passam no carrossel do topo
@@ -118,12 +120,15 @@ def data_ext(d):
     a, m, dd = d.split("-")
     return f"{int(dd)} de {MESES[int(m) - 1]} de {a}"
 e = lambda s: html.escape(s, quote=True)
-slugt = lambda t: "tema-" + re.sub(r"[^a-z]", "", t.lower().replace("í", "i").replace("ç", "c").replace("ã", "a"))
 minutos = lambda w: max(1, round(w / 200))
 
 
 def sem_acento(s):
     return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+
+
+# "Radar Literário" -> tema-radar-literario (os temas antigos mantêm o endereço de sempre)
+slugt = lambda t: "tema-" + re.sub(r"[^a-z0-9]+", "-", sem_acento(t)).strip("-")
 
 
 def corta(s, n):
@@ -264,7 +269,8 @@ def mosaico_tema(t):
         _capas_usadas.add(escolha["capa"])
     img = f'<img src="mini/{escolha["capa"]}" alt="" loading="lazy" data-tam="(max-width: 640px) 27vw, (max-width: 960px) 33vw, 220px">' if escolha else ""
     n = sum(t in p["temas"] for p in posts)
-    return f'<a class="tema-tile" href="#{slugt(t)}">{img}<span><b>{e(t)}</b><small>{n} texto{"s" if n != 1 else ""}</small></span></a>'
+    rotulo = f'{n} texto{"s" if n != 1 else ""}' if n else "notícias rápidas"
+    return f'<a class="tema-tile" href="#{slugt(t)}">{img}<span><b>{e(t)}</b><small>{rotulo}</small></span></a>'
 
 
 def capa_livro(l):
@@ -416,10 +422,18 @@ if TEM_NOTAS:
 paginas_tema = ""
 for t in ORDEM_TEMAS:
     lista = [p for p in recentes if t in p["temas"]]
+    desc = DESCRICAO_TEMA.get(t, "")
+    cab = f'<p class="contagem">{e(desc)}</p>' if desc else ""
+    if lista:
+        corpo = f'<div class="grade-bento">{grade(lista)}</div>'
+        if not desc:
+            cab = f'<p class="contagem">{len(lista)} texto{"s" if len(lista) != 1 else ""}</p>'
+    else:                       # seção recém-criada, esperando a primeira notícia
+        corpo = '<p class="contagem">A primeira notícia ainda não chegou. Quando sair livro novo, prêmio ou adaptação que valha a linha, ela aparece aqui.</p>'
     paginas_tema += f'''<section class="vista" id="{slugt(t)}">
   <header class="cab-tema"><h1 class="etiqueta grande"><span>{e(t)}</span></h1>
-    <p class="contagem">{len(lista)} texto{"s" if len(lista) != 1 else ""}</p></header>
-  <div class="grade-bento">{grade(lista)}</div>
+    {cab}</header>
+  {corpo}
   {assinar()}
 </section>'''
 
@@ -593,7 +607,7 @@ info = {"inicio": ("Cacau — Física, Ficção e Teologia", BIO, None), "sobre"
         "biblioteca": ("Biblioteca · Cacau", "Resumos de livros.", LIVROS[0]["capa"] if LIVROS else None),
         "links": ("Cacau · links", BIO, FOTO), "painel": ("Painel · Cacau", "Visitas e curtidas.", None)}
 for t in ORDEM_TEMAS:
-    info[slugt(t)] = (f"{t} · Cacau", f"Textos de {t.lower()} de Marcos Vinicius (Cacau).", None)
+    info[slugt(t)] = (f"{t} · Cacau", DESCRICAO_TEMA.get(t) or f"Textos de {t.lower()} de Marcos Vinicius (Cacau).", None)
 for p in posts:
     info[p["slug"]] = (f'{p["titulo"]} · Cacau', p["sub"] or linha(p, 160), p["capa"])
 for l in LIVROS:

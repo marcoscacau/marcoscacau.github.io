@@ -19,6 +19,7 @@ As imagens vão para `conteudo/imagens` (arraste no campo de foto ou dentro do t
 - **A cada alteração**, o GitHub refaz e publica o site (aba *Actions* → *Site*).
 - **Todo dia às 6h**, ele busca os textos novos do **Substack** e os posts novos do **Instagram** e os põe no site.
   O texto novo do Substack chega **sem tema**: aparece em "Mais textos" até você escolher os temas no editor.
+  A exceção é a seção **Radar Literário**: texto publicado nela no Substack já entra no tema Radar Literário do site.
   O Instagram às vezes bloqueia esse acesso; aí o post entra no dia seguinte, ou você cria a nota no editor.
 - Um post apagado **não volta** na busca do dia seguinte (a lista do que já foi importado fica em `gerador/dados/vistos.json`).
 
