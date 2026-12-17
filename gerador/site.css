@@ -134,6 +134,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--lavanda); outli
 .estrelas { font-size: 1.15rem; letter-spacing: .1em; color: var(--linha); }
 .estrelas .on { color: #e3b96a; }
 .livro-frase { font-family: var(--serif); font-style: italic; font-size: 1.2rem; line-height: 1.5; margin: .3rem 0 .4rem; padding: .9rem 1.1rem; background: var(--pessego); border-radius: 10px; color: #23263a; }
+.livro-amazon { display: inline-flex; align-items: center; border: 1.5px solid var(--lavanda); background: var(--folha); color: var(--tinta);
+  border-radius: 999px; padding: .55rem 1.15rem; font: 700 .9rem var(--ui); transition: background .2s ease; }
+.livro-amazon:hover { background: var(--lavanda); color: #23263a; }
 .livro-pag > .corpo { max-width: 44rem; margin-inline: auto; }
 .livro-pag > .curtir-fim { max-width: 44rem; margin-inline: auto; margin-top: 2.4rem; }
 

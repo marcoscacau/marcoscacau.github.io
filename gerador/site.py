@@ -51,6 +51,7 @@ IC = {
 REDES = [("instagram", "Instagram", arroba(INSTAGRAM), INSTAGRAM), ("x", "X", arroba(X_URL), X_URL),
          ("substack", "Substack", SUBSTACK.split("//")[-1].split(".")[0], SUBSTACK)]
 ENDERECO = str(CFG.get("endereco") or "https://marcoscacau.github.io").rstrip("/")
+AMAZON_TAG = str(CFG.get("amazon_tag") or "").strip()   # código de afiliado; vazio = nenhum link de compra no site
 
 
 def rota(i):
@@ -272,6 +273,19 @@ def capa_livro(l):
     return f'<a class="livro" href="#{l["slug"]}"><span class="livro-capa">{img}</span><span class="livro-tit">{e(l["titulo"])}</span><span class="livro-autor">{e(l["autor"])}</span></a>'
 
 
+def botao_amazon(l):
+    """Botão "Ver na Amazon" (link de afiliado). Só aparece com amazon_tag no config.yml
+    e livro com ISBN ou campo amazon (URL ou ASIN manual, p/ livro sem ISBN ou edição específica)."""
+    destino = l.get("amazon") or l.get("isbn")
+    if not AMAZON_TAG or not destino:
+        return ""
+    if destino.startswith("http"):
+        url = destino if "tag=" in destino else destino + ("&" if "?" in destino else "?") + "tag=" + urllib.parse.quote(AMAZON_TAG)
+    else:
+        url = f"https://www.amazon.com.br/dp/{urllib.parse.quote(destino)}?tag={urllib.parse.quote(AMAZON_TAG)}"
+    return f'<a class="livro-amazon" href="{e(url)}" target="_blank" rel="nofollow sponsored noopener">Ver na Amazon</a>'
+
+
 def estrelas(n):
     return f'<span class="estrelas" aria-label="Nota {n} de 5">' + "".join(f'<span class="{"on" if i < n else ""}">★</span>' for i in range(5)) + "</span>"
 
@@ -395,7 +409,7 @@ if TEM_LIVROS:
         <h1 class="titulo-post">{e(l["titulo"])}</h1>
         <p class="livro-meta">{e(meta)}</p>
         {estrelas(l["nota"]) if l["nota"] else ""}
-        {f'<p class="livro-frase">{e(l["frase"])}</p>' if l["frase"] else ""}
+        {f'<p class="livro-frase">{e(l["frase"])}</p>' if l["frase"] else ""}{botao_amazon(l)}
         <div class="acoes-mini">{curtir(l, "pequeno")}{compartilhar(l["slug"], l["titulo"], pequeno=True)}</div>
       </div>
     </div>
@@ -615,12 +629,15 @@ cabecalho = f'''<header class="topo">
     <a class="topo-assinar" href="{SUBSTACK}/subscribe" target="_blank" rel="noopener">Assinar</a>
   </div>
 </header>'''
+# declaração de afiliado no rodapé, só quando há amazon_tag (exigência do Associados Amazon)
+AFILIADO_RODAPE = ("\n    <p>Alguns links deste site são de afiliado: se você comprar por eles, "
+                   "recebo uma comissão sem custo extra para você.</p>") if AMAZON_TAG else ""
 rodape = f'''<footer class="rodape"><div class="rodape-dentro">
   <nav class="rodape-menu" aria-label="Seções"><a href="#inicio">Início</a>{menu}<a href="#sobre">Sobre</a></nav>
   <div class="rodape-redes">{"".join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="{e(n)}">{IC[k]}</a>' for k, n, h, u in REDES)}</div>
   <div class="rodape-fim">
     <span class="logo-nome">CACAU</span>
-    <p>© {HOJE[:4]} Marcos Vinicius (Cacau) · textos também em <a href="{SUBSTACK}" target="_blank" rel="noopener">marcoscacau.substack.com</a></p>
+    <p>© {HOJE[:4]} Marcos Vinicius (Cacau) · textos também em <a href="{SUBSTACK}" target="_blank" rel="noopener">marcoscacau.substack.com</a></p>{AFILIADO_RODAPE}
   </div>
 </div></footer>'''
 

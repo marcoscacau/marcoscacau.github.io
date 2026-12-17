@@ -167,6 +167,14 @@ content:
       - name: capa
         label: Capa do livro
         type: image
+      - name: isbn
+        label: ISBN
+        description: Opcional. Com o código de afiliado preenchido nas Configurações, o livro ganha um botão "Ver na Amazon".
+        type: string
+      - name: amazon
+        label: Link ou código na Amazon
+        description: Opcional. URL ou ASIN, para livro sem ISBN ou edição específica. Tem prioridade sobre o ISBN.
+        type: string
       - name: data
         label: Data
         type: date
@@ -229,4 +237,8 @@ content:
       - name: google_verificacao
         label: Código de verificação do Google
         description: Do Google Search Console, opção "Tag HTML" — só o que vem em content="…".
+        type: string
+      - name: amazon_tag
+        label: Código de afiliado da Amazon
+        description: O código do Associados Amazon, ex. marcoscacau-20. Vazio = nenhum link de compra no site.
         type: string

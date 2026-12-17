@@ -16,3 +16,6 @@ destaques: 5
 substack: https://marcoscacau.substack.com
 instagram: https://www.instagram.com/marcos_cacau/
 x: https://x.com/leitordamanha
+# Código de afiliado da Amazon (Associados Amazon), ex.: marcoscacau-20.
+# Enquanto estiver vazio, nenhum link de compra aparece no site.
+amazon_tag: ''
