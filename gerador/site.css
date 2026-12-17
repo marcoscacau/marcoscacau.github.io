@@ -436,3 +436,11 @@ dialog.busca::backdrop { background: rgba(31, 36, 48, .45); backdrop-filter: blu
   .carrossel .slide, .ponto, .destaque img, .bento img, .manifesto b, .curtir, .curtir .coracao, .tema-tile img, .livro-capa { transition: none; }
   .curtir.pulsa .coracao { animation: none; }
 }
+
+/* Radar Literário: com o sexto tema, a grade do desktop vai a 6 colunas e o menu aperta
+   um pouco para caber o item novo sem cortar o Sobre. Fica no fim do arquivo, como override,
+   para não conflitar com o visual novo nas linhas que ele reescreveu. */
+@media (min-width: 961px) {
+  .temas-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.menu a { font-size: .88rem; padding: .45rem .48rem; }

@@ -41,7 +41,7 @@ content:
         type: select
         options:
           multiple: true
-          values: [Física, Teologia, Literatura, Filosofia, Sociedade, Apresentação]
+          values: [Física, Teologia, Literatura, Radar Literário, Filosofia, Sociedade, Apresentação]
       - name: capa
         label: Imagem de capa
         type: image

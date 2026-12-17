@@ -2,8 +2,9 @@
 
 Só entra texto público que nunca foi importado (lista em gerador/dados/vistos.json). Por isso, um texto
 que você apagou do site não volta. O texto novo chega sem tema: escolha os temas no editor.
+Exceção: texto da seção "Radar Literário" do Substack já entra no tema Radar Literário do site.
 """
-import os, re, json, html, time, hashlib, io, urllib.request, urllib.parse
+import os, re, json, html, time, hashlib, io, unicodedata, urllib.request, urllib.parse
 from html.parser import HTMLParser
 import yaml
 from PIL import Image
@@ -14,6 +15,41 @@ IMAGENS = os.path.join(RAIZ, "conteudo", "imagens")
 VISTOS = os.path.join(RAIZ, "gerador", "dados", "vistos.json")
 BASE = "https://marcoscacau.substack.com"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+# Seção do Substack -> tema do site. Só o Radar entra direto; o resto continua sem tema,
+# para o Cacau escolher no editor. A comparação ignora acento, caixa e hífen.
+SECAO_TEMA = {"radar literario": "Radar Literário"}
+
+
+def _norm(s):
+    s = "".join(c for c in unicodedata.normalize("NFD", str(s or "").lower()) if unicodedata.category(c) != "Mn")
+    return re.sub(r"\s+", " ", re.sub(r"[-_/]+", " ", s)).strip()
+
+
+def tema_da_secao(a, p):
+    """Tema do site para o texto, se ele veio de uma seção mapeada (senão None).
+
+    A API nem sempre nomeia a seção do post: procura o nome em vários campos e,
+    quando só vem o section_id, resolve pela lista de seções guardada em a["_secoes"].
+    Nos planos B/C (feed), a seção pode vir como categoria do item.
+    """
+    nomes = []
+    for f in (a, p):
+        if not isinstance(f, dict):
+            continue
+        nomes += [f.get("section_name"), f.get("section_slug"), f.get("_secao_nome")]
+        sec = f.get("section")
+        if isinstance(sec, dict):
+            nomes += [sec.get("name"), sec.get("slug")]
+        nomes += f.get("_categorias") or []
+    secoes = (a or {}).get("_secoes") or {}
+    for f in (a, p):
+        if isinstance(f, dict) and f.get("section_id") is not None:
+            nomes.append(secoes.get(f["section_id"]) or secoes.get(str(f["section_id"])))
+    for nome in nomes:
+        if _norm(nome) in SECAO_TEMA:
+            return SECAO_TEMA[_norm(nome)]
+    return None
 
 
 def get(u, tent=8):
@@ -191,6 +227,7 @@ def pelo_feed():
             continue
         enc = it.find("enclosure")
         out.append(({"slug": m.group(1), "audience": "everyone", "reaction_count": 0,
+                     "_categorias": [(c.text or "").strip() for c in it.findall("category")],
                      "post_date": parsedate_to_datetime(it.findtext("pubDate")).strftime("%Y-%m-%d")},
                     {"title": it.findtext("title") or m.group(1), "subtitle": it.findtext("description") or "",
                      "body_html": it.findtext("content:encoded", namespaces=ns) or "", "canonical_url": link,
@@ -210,10 +247,21 @@ def pelo_leitor():
         if not m:
             continue
         capa = (it.get("enclosure") or {}).get("link") or it.get("thumbnail") or ""
-        out.append(({"slug": m.group(1), "audience": "everyone", "reaction_count": 0, "post_date": it.get("pubDate", "")[:10]},
+        out.append(({"slug": m.group(1), "audience": "everyone", "reaction_count": 0, "post_date": it.get("pubDate", "")[:10],
+                     "_categorias": it.get("categories") or []},
                     {"title": it.get("title") or m.group(1), "subtitle": html.unescape(re.sub(r"<[^>]+>", "", it.get("description") or "")).strip(),
                      "body_html": it.get("content") or "", "canonical_url": it.get("link"), "cover_image": capa, "_leitor": True}))
     return out
+
+
+def secoes_da_publicacao():
+    """id -> nome das seções do Substack (para reconhecer o Radar Literário pelo section_id)."""
+    try:
+        d = json.loads(get(f"{BASE}/api/v1/publication/sections", tent=3))
+        lista = d if isinstance(d, list) else d.get("sections") or []
+        return {s["id"]: s.get("name") or s.get("slug") or "" for s in lista if isinstance(s, dict) and s.get("id") is not None}
+    except Exception:
+        return {}
 
 
 def pela_api(ja):
@@ -224,8 +272,10 @@ def pela_api(ja):
         off += len(a)
         if len(a) < 12:
             break
+    secoes = secoes_da_publicacao()
     for a in arch:
         if a.get("audience") == "everyone" and a["slug"] not in ja:
+            a["_secoes"] = secoes
             yield a, json.loads(get(f"{BASE}/api/v1/posts/{a['slug']}"))
 
 
@@ -262,7 +312,9 @@ def importar():
         sub = (p.get("subtitle") or "").strip()
         if sub.lower() == p["title"].strip().lower():
             sub = ""
-        meta = {"titulo": p["title"].strip(), "subtitulo": sub, "data": a["post_date"][:10], "temas": [], "capa": capa,
+        tema = tema_da_secao(a, p)
+        meta = {"titulo": p["title"].strip(), "subtitulo": sub, "data": a["post_date"][:10],
+                "temas": [tema] if tema else [], "capa": capa,
                 "publicar": True, "substack": p.get("canonical_url") or f"{BASE}/p/{a['slug']}",
                 "curtidas_substack": a.get("reaction_count") or 0}
         cab = yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=10000).strip()
