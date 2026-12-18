@@ -19,6 +19,8 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 # Seção do Substack -> tema do site. Só o Radar entra direto; o resto continua sem tema,
 # para o Cacau escolher no editor. A comparação ignora acento, caixa e hífen.
 SECAO_TEMA = {"radar literario": "Radar Literário"}
+# Slug da seção no Substack -> tema do site, para conferir pelo feed da própria seção.
+SECAO_SLUG_TEMA = {"radar-literario": "Radar Literário"}
 
 
 def _norm(s):
@@ -264,6 +266,26 @@ def secoes_da_publicacao():
         return {}
 
 
+def slugs_da_secao(slug_secao):
+    """Slugs dos posts da seção, pelo feed dela (/feed?section=<slug>).
+
+    Nem a API nem o feed geral nomeiam a seção de forma confiável (foi assim que a
+    primeira notinha do Radar entrou sem tema), mas o feed da seção só traz os
+    posts dela. Se o feed não responder, devolve vazio e vale a detecção antiga.
+    """
+    import xml.etree.ElementTree as ET
+    try:
+        raiz = ET.fromstring(get(f"{BASE}/feed?section={slug_secao}", tent=3))
+    except Exception:
+        return set()
+    slugs = set()
+    for it in raiz.iter("item"):
+        m = re.search(r"/p/([^/?#]+)", (it.findtext("link") or "").strip())
+        if m:
+            slugs.add(m.group(1))
+    return slugs
+
+
 def pela_api(ja):
     arch, off = [], 0
     while True:
@@ -294,6 +316,11 @@ def importar():
             print("feed recusou (", ex2, "); usando o leitor público do feed")
             fonte = pelo_leitor()
         fonte = [(a, p) for a, p in fonte if a["slug"] not in ja]
+    # Quem está no feed da seção ganha o tema dela, mesmo que a API/feed geral não nomeie a seção.
+    tema_por_slug = {}
+    for slug_secao, tema in SECAO_SLUG_TEMA.items():
+        for slug_post in slugs_da_secao(slug_secao):
+            tema_por_slug[slug_post] = tema
     novos = []
     for a, p in fonte:
         if a["slug"] in ja or os.path.exists(os.path.join(TEXTOS, a["slug"] + ".md")):
@@ -312,7 +339,7 @@ def importar():
         sub = (p.get("subtitle") or "").strip()
         if sub.lower() == p["title"].strip().lower():
             sub = ""
-        tema = tema_da_secao(a, p)
+        tema = tema_da_secao(a, p) or tema_por_slug.get(a["slug"])
         meta = {"titulo": p["title"].strip(), "subtitulo": sub, "data": a["post_date"][:10],
                 "temas": [tema] if tema else [], "capa": capa,
                 "publicar": True, "substack": p.get("canonical_url") or f"{BASE}/p/{a['slug']}",
