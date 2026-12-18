@@ -9,7 +9,6 @@ substack: https://marcoscacau.substack.com/p/o-cinza-nao-e-o-outro-lado-o-que
 curtidas_substack: 0
 ---
 <p>Tem uma hora da madrugada em que a casa fica honesta demais.</p>
-<figure><img src="/conteudo/imagens/40a23655e8f0.jpg" alt="" loading="lazy"></figure>
 <p>O barulho da geladeira aparece. O ventilador vira um relógio. E a pergunta que durante o dia a gente empurra com trabalho, trânsito e notificação senta na beira da cama e espera, com a paciência de quem sabe que você não tem para onde ir: por que estamos aqui? E se tudo termina do jeito que termina — o corpo falha, as pessoas somem, o nome vira uma data numa lápide e depois nem isso —, qual é exatamente o ponto?</p>
 <p>Eu não tenho uma resposta para vender. Tenho três candidatos que a humanidade vem testando há milênios — a religião, a física e o nada — e uma constatação incômoda sobre os três: nenhum deles anestesia. Quem promete anestesia está vendendo outra coisa. O que cada um faz, quando é levado a sério, é bem menos confortável e bem mais útil do que isso.</p>
 <p><strong>I. A Fé Não É Um Analgésico. Quem Te Vendeu Isso, Vendeu Errado</strong></p>
