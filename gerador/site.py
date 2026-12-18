@@ -59,7 +59,7 @@ def rota(i):
         return "/"
     if i.startswith("tema-"):
         return f"/tema/{i[5:]}/"
-    if i in ("notas", "biblioteca", "sobre", "links", "painel"):
+    if i in ("notas", "biblioteca", "sobre", "links", "painel", "contato", "privacidade"):
         return f"/{i}/"
     if i.startswith("livro-"):
         return f"/biblioteca/{i[6:]}/"
@@ -559,7 +559,36 @@ painel = f'''<section class="vista" id="painel">
   <script type="application/json" id="painel-dados">{json.dumps(painel_dados, ensure_ascii=False).replace("</", "<\\/")}</script>
 </section>'''
 
-tudo = inicio + paginas_tema + paginas_extras + artigos + sobre + links_pag + painel
+
+# páginas de confiança (contato e privacidade) — o revisor do AdSense procura por elas
+contato = f'''<section class="vista" id="contato">
+  <article class="folha post">
+    <span class="kicker">Contato</span><h1 class="titulo-post">Fale comigo</h1>
+    <div class="corpo">
+      <p>Sou Marcos Vinicius, o Cacau. Escrevo sobre física, ficção e teologia, e leio tudo que chega.</p>
+      <p>Para falar comigo, o caminho mais rápido é o e-mail: <a href="mailto:marcosviniciusldj97@gmail.com">marcosviniciusldj97@gmail.com</a>.</p>
+      <p>Também estou no <a href="{SUBSTACK}" target="_blank" rel="noopener">Substack</a>, no <a href="https://www.instagram.com/marcos_cacau/" target="_blank" rel="noopener">Instagram</a> e no <a href="https://x.com/leitordamanha" target="_blank" rel="noopener">X</a>.</p>
+      <p>Editoras, parcerias e convites: o mesmo e-mail serve. Respondo pessoalmente.</p>
+    </div>
+  </article>
+</section>'''
+privacidade = f'''<section class="vista" id="privacidade">
+  <article class="folha post">
+    <span class="kicker">Privacidade</span><h1 class="titulo-post">Política de Privacidade</h1>
+    <div class="corpo">
+      <p>Este site é pessoal e não vende nem compartilha dados de quem visita.</p>
+      <h2>O que é coletado</h2>
+      <p>Contadores simples de visitas e curtidas por página, sem identificar quem visita. Se você assina a newsletter, seu e-mail fica com o Substack, que envia os textos; você pode cancelar a qualquer momento no rodapé de cada e-mail.</p>
+      <h2>Cookies e anúncios</h2>
+      <p>Este site pode exibir anúncios do Google AdSense. O Google e seus parceiros podem usar cookies para exibir anúncios com base nas suas visitas a este e a outros sites. Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" target="_blank" rel="noopener">configurações de anúncios do Google</a>.</p>
+      <h2>Links de afiliado</h2>
+      <p>Alguns links para livros podem ser de afiliado: se você comprar por eles, recebo uma pequena comissão, sem custo extra para você.</p>
+      <h2>Contato</h2>
+      <p>Dúvidas sobre esta política: <a href="mailto:marcosviniciusldj97@gmail.com">marcosviniciusldj97@gmail.com</a>.</p>
+    </div>
+  </article>
+</section>'''
+tudo = inicio + paginas_tema + paginas_extras + artigos + sobre + contato + privacidade + links_pag + painel
 MARCA = '<section class="vista" id="'
 vistas = {}
 for parte in tudo.split(MARCA)[1:]:
@@ -605,7 +634,7 @@ def caminhos(h):
 info = {"inicio": ("Cacau — Física, Ficção e Teologia", BIO, None), "sobre": ("Sobre · Cacau", BIO, FOTO),
         "notas": ("Notas curtas · Cacau", "Pensamentos rápidos, entre um texto e outro.", NOTAS[0]["imagem"] if NOTAS else None),
         "biblioteca": ("Biblioteca · Cacau", "Resumos de livros.", LIVROS[0]["capa"] if LIVROS else None),
-        "links": ("Cacau · links", BIO, FOTO), "painel": ("Painel · Cacau", "Visitas e curtidas.", None)}
+        "links": ("Cacau · links", BIO, FOTO), "contato": ("Contato · Cacau", "Fale com Marcos Vinicius, o Cacau.", FOTO), "privacidade": ("Política de Privacidade · Cacau", "Como este site trata dados de quem visita.", None), "painel": ("Painel · Cacau", "Visitas e curtidas.", None)}
 for t in ORDEM_TEMAS:
     info[slugt(t)] = (f"{t} · Cacau", DESCRICAO_TEMA.get(t) or f"Textos de {t.lower()} de Marcos Vinicius (Cacau).", None)
 for p in posts:
@@ -630,7 +659,7 @@ cabecalho = f'''<header class="topo">
   </div>
 </header>'''
 rodape = f'''<footer class="rodape"><div class="rodape-dentro">
-  <nav class="rodape-menu" aria-label="Seções"><a href="#inicio">Início</a>{menu}<a href="#sobre">Sobre</a></nav>
+  <nav class="rodape-menu" aria-label="Seções"><a href="#inicio">Início</a>{menu}<a href="#sobre">Sobre</a><a href="#contato">Contato</a><a href="#privacidade">Privacidade</a></nav>
   <div class="rodape-redes">{"".join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="{e(n)}">{IC[k]}</a>' for k, n, h, u in REDES)}</div>
   <div class="rodape-fim">
     <span class="logo-nome">CACAU</span>
