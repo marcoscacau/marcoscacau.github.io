@@ -1,0 +1,24 @@
+/* Jogos do Cacau — palavras cruzadas e caça-palavras */
+.jogos-bloco { margin: 2rem 0; }
+.cruzadas-grade { display: grid; gap: 2px; max-width: 560px; margin: 1rem auto; }
+.cruzadas-casa { position: relative; aspect-ratio: 1; background: var(--folha, #fff); border: 1.5px solid var(--tinta, #1f2430); border-radius: 4px; }
+.cruzadas-casa input { width: 100%; height: 100%; border: 0; background: transparent; text-align: center; font: 700 clamp(14px, 3.4vw, 22px) Nunito, sans-serif; text-transform: uppercase; color: var(--tinta, #1f2430); padding: 0; }
+.cruzadas-casa input:focus { outline: 2px solid var(--acento, #5b4be0); outline-offset: -2px; }
+.cruzadas-casa input.certa { color: #0e7c86; }
+.cruzadas-casa input.errada { color: #c2410c; }
+.cruzadas-num { position: absolute; top: 1px; left: 3px; font: 800 10px Nunito, sans-serif; color: #c00; pointer-events: none; }
+.cruzadas-vazia { aspect-ratio: 1; }
+.cruzadas-dicas-caixa { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 720px; margin: 1rem auto; }
+@media (max-width: 640px) { .cruzadas-dicas-caixa { grid-template-columns: 1fr; } }
+.cruzadas-dicas { list-style: none; padding: 0; margin: .5rem 0; }
+.cruzadas-dicas li { margin: .35rem 0; line-height: 1.45; }
+.caca-grade { display: grid; gap: 2px; max-width: 520px; margin: 1rem auto; }
+.caca-casa { aspect-ratio: 1; border: 1px solid var(--borda, #ddd6c9); border-radius: 4px; background: var(--folha, #fff); font: 700 clamp(13px, 3vw, 19px) Nunito, sans-serif; color: var(--tinta, #1f2430); cursor: pointer; padding: 0; }
+.caca-casa.marcada { background: #5b4be0; color: #fff; }
+.caca-casa.achada { background: #0e7c86; color: #fff; border-color: #0e7c86; }
+.caca-lista { text-align: center; font-weight: 700; letter-spacing: .04em; }
+.caca-palavra.riscada { text-decoration: line-through; opacity: .45; }
+.jogos-acoes { text-align: center; margin: 1rem 0; }
+.jogos-btn { font: 800 15px Nunito, sans-serif; background: #5b4be0; color: #fff; border: 0; border-radius: 999px; padding: .55rem 1.2rem; cursor: pointer; }
+.jogos-btn-claro { background: transparent; color: var(--tinta, #1f2430); border: 1.5px solid var(--tinta, #1f2430); }
+.jogos-status { font-weight: 700; margin-left: .5rem; }
