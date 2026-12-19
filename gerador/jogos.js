@@ -100,7 +100,20 @@
   }
 
   // ---------- palavras cruzadas ----------
+  // Grade compacta: no celular, grade larga demais vira casa ilegível.
+  // Tenta de novo (a semente continua, então segue determinístico por dia)
+  // até fechar 11+ palavras dentro de 13x13.
   function montaCruzadas(rand) {
+    var melhor = null;
+    for (var rodada = 0; rodada < 80; rodada++) {
+      var jogo = montaUmaVez(rand);
+      if (!melhor || jogo.palavras.length > melhor.palavras.length) melhor = jogo;
+      if (jogo.palavras.length >= 11) return jogo;
+    }
+    return melhor;
+  }
+
+  function montaUmaVez(rand) {
     var palavras = embaralha(BANCO, rand).slice(0, 40);
     var grade = {}; // "x,y" -> letra
     var colocadas = [];
@@ -119,7 +132,18 @@
       var antes = (x - dx) + "," + (y - dy);
       var depois = (x + dx * palavra.length) + "," + (y + dy * palavra.length);
       if (grade[antes] || grade[depois]) return false;
-      return cruzou;
+      if (!cruzou) return false;
+      var minX = Math.min(x, x + dx * (palavra.length - 1));
+      var maxX = Math.max(x, x + dx * (palavra.length - 1));
+      var minY = Math.min(y, y + dy * (palavra.length - 1));
+      var maxY = Math.max(y, y + dy * (palavra.length - 1));
+      colocadas.forEach(function (c) {
+        minX = Math.min(minX, c.x, c.x + c.dx * (c.palavra.length - 1));
+        maxX = Math.max(maxX, c.x, c.x + c.dx * (c.palavra.length - 1));
+        minY = Math.min(minY, c.y, c.y + c.dy * (c.palavra.length - 1));
+        maxY = Math.max(maxY, c.y, c.y + c.dy * (c.palavra.length - 1));
+      });
+      return (maxX - minX + 1 <= 13) && (maxY - minY + 1 <= 13);
     }
     function coloca(palavra, dica, x, y, dx, dy) {
       for (var i = 0; i < palavra.length; i++) grade[(x + dx * i) + "," + (y + dy * i)] = palavra[i];
@@ -200,10 +224,55 @@
       '<button type="button" class="jogos-btn jogos-btn-claro" id="cruzadas-revelar">Revelar respostas</button> ' +
       '<span class="jogos-status" id="cruzadas-status" aria-live="polite"></span></p>';
     el.innerHTML = html;
+    function casaVizinha(inp, dx, dy) {
+      var p = inp.dataset.k.split(",").map(Number);
+      return el.querySelector('input[data-k="' + (p[0] + dx) + "," + (p[1] + dy) + '"]');
+    }
+    // direção do avanço: segue a palavra da casa; em cruzamento, mantém a
+    // última direção (clicar de novo na casa focada alterna).
+    var direcao = { dx: 1, dy: 0 };
+    var sentidos = {};
+    jogo.palavras.forEach(function (p) {
+      for (var i = 0; i < p.palavra.length; i++) {
+        var k = (p.x + p.dx * i) + "," + (p.y + p.dy * i);
+        sentidos[k] = sentidos[k] || {};
+        sentidos[k][p.dx === 1 ? "h" : "v"] = true;
+      }
+    });
+    function ajustaDirecao(inp) {
+      var s = sentidos[inp.dataset.k] || {};
+      if (s.h && !s.v) direcao = { dx: 1, dy: 0 };
+      else if (s.v && !s.h) direcao = { dx: 0, dy: 1 };
+    }
     el.querySelectorAll("input").forEach(function (inp) {
+      inp.addEventListener("focus", function () { ajustaDirecao(inp); });
+      var jaFocada = false;
+      inp.addEventListener("pointerdown", function () {
+        jaFocada = document.activeElement === inp;
+      });
+      inp.addEventListener("click", function () {
+        var s = sentidos[inp.dataset.k] || {};
+        if (jaFocada && s.h && s.v)
+          direcao = direcao.dx === 1 ? { dx: 0, dy: 1 } : { dx: 1, dy: 0 };
+        jaFocada = false;
+      });
       inp.addEventListener("input", function () {
-        inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, "");
+        inp.value = inp.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .toUpperCase().replace(/[^A-Z]/g, "").slice(-1);
         inp.classList.remove("errada", "certa");
+        if (inp.value) {
+          ajustaDirecao(inp);
+          var prox = casaVizinha(inp, direcao.dx, direcao.dy) ||
+            casaVizinha(inp, direcao.dy, direcao.dx);
+          if (prox) prox.focus();
+        }
+      });
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Backspace" && !inp.value) {
+          var ant = casaVizinha(inp, -direcao.dx, -direcao.dy) ||
+            casaVizinha(inp, -direcao.dy, -direcao.dx);
+          if (ant) { ant.focus(); ant.value = ""; ev.preventDefault(); }
+        }
       });
     });
     document.getElementById("cruzadas-conferir").addEventListener("click", function () {
@@ -268,42 +337,117 @@
     html += '</div><p class="caca-lista">' + postas.map(function (p) {
       return '<span class="caca-palavra" data-palavra="' + p.palavra + '">' + p.palavra + '</span>';
     }).join(" · ") + '</p>';
-    html += '<p class="jogos-acoes"><span class="jogos-status" id="caca-status" aria-live="polite">Clique na primeira e na última letra de cada palavra.</span></p>';
+    html += '<p class="jogos-acoes"><span class="jogos-status" id="caca-status" aria-live="polite">Deslize o dedo sobre as letras — ou clique na primeira e na última de cada palavra.</span></p>';
     el.innerHTML = html;
     var inicio = null, achadas = 0;
+    function trecho(a, b) {
+      var dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+      var passos = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+      if (!(passos > 0 && (a[0] === b[0] || a[1] === b[1] ||
+          Math.abs(b[0] - a[0]) === Math.abs(b[1] - a[1])))) return null;
+      var casas = [], palavra = "";
+      for (var s = 0; s <= passos; s++) {
+        var cx = a[0] + dx * s, cy = a[1] + dy * s;
+        casas.push(cx + "," + cy);
+        palavra += grade[cy][cx];
+      }
+      return { casas: casas, palavra: palavra };
+    }
+    function confere(a, b) {
+      var t = trecho(a, b);
+      if (!t) return;
+      var reversa = t.palavra.split("").reverse().join("");
+      var alvo = postas.find(function (p) {
+        return (p.palavra === t.palavra || p.palavra === reversa) &&
+          p.casas.slice().sort().join("|") === t.casas.slice().sort().join("|");
+      });
+      if (alvo && !alvo.achada) {
+        alvo.achada = true; achadas++;
+        t.casas.forEach(function (k) {
+          el.querySelector('[data-k="' + k + '"]').classList.add("achada");
+        });
+        el.querySelector('[data-palavra="' + alvo.palavra + '"]').classList.add("riscada");
+        document.getElementById("caca-status").textContent =
+          achadas === postas.length ? "Achou todas. Amanhã tem outro." : "Achou " + alvo.palavra + " — faltam " + (postas.length - achadas) + ".";
+      }
+    }
+    // clique na primeira e na última letra (mouse)
+    var suprimeClique = null; // casa final do arrasto: o clique que o navegador dispara ao soltar
     el.querySelectorAll(".caca-casa").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        if (suprimeClique === btn.dataset.k) { suprimeClique = null; return; }
+        suprimeClique = null;
         if (!inicio) { inicio = btn; btn.classList.add("marcada"); return; }
         var a = inicio.dataset.k.split(",").map(Number);
         var b = btn.dataset.k.split(",").map(Number);
         inicio.classList.remove("marcada");
-        var dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
-        var passos = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
-        var casas = [], palavra = "";
-        if (passos > 0 && (a[0] === b[0] || a[1] === b[1] || Math.abs(b[0] - a[0]) === Math.abs(b[1] - a[1]))) {
-          for (var s = 0; s <= passos; s++) {
-            var cx = a[0] + dx * s, cy = a[1] + dy * s;
-            casas.push(cx + "," + cy);
-            palavra += grade[cy][cx];
-          }
-        }
-        var reversa = palavra.split("").reverse().join("");
-        var alvo = postas.find(function (p) {
-          return (p.palavra === palavra || p.palavra === reversa) &&
-            p.casas.slice().sort().join("|") === casas.slice().sort().join("|");
-        });
-        if (alvo && !alvo.achada) {
-          alvo.achada = true; achadas++;
-          casas.forEach(function (k) {
-            el.querySelector('[data-k="' + k + '"]').classList.add("achada");
-          });
-          el.querySelector('[data-palavra="' + alvo.palavra + '"]').classList.add("riscada");
-          document.getElementById("caca-status").textContent =
-            achadas === postas.length ? "Achou todas. Amanhã tem outro." : "Achou " + alvo.palavra + " — faltam " + (postas.length - achadas) + ".";
-        }
         inicio = null;
+        confere(a, b);
       });
     });
+    // deslizar o dedo (ou arrastar o mouse) sobre as letras
+    var gradeEl = el.querySelector(".caca-grade");
+    var arrasto = null;
+    function casaNoPonto(ev) {
+      var alvo = document.elementFromPoint(ev.clientX, ev.clientY);
+      return alvo && alvo.classList && alvo.classList.contains("caca-casa") ? alvo : null;
+    }
+    function pintaArrasto() {
+      el.querySelectorAll(".caca-casa.arrastando").forEach(function (c) {
+        c.classList.remove("arrastando");
+      });
+      if (!arrasto) return;
+      var t = trecho(arrasto.a, arrasto.b) ||
+        { casas: [arrasto.a[0] + "," + arrasto.a[1]] };
+      t.casas.forEach(function (k) {
+        el.querySelector('[data-k="' + k + '"]').classList.add("arrastando");
+      });
+    }
+    gradeEl.addEventListener("pointerdown", function (ev) {
+      var casa = casaNoPonto(ev);
+      if (!casa) return;
+      if (inicio) { inicio.classList.remove("marcada"); inicio = null; }
+      var k = casa.dataset.k.split(",").map(Number);
+      arrasto = { a: k, b: k, moveu: false };
+      try { gradeEl.setPointerCapture(ev.pointerId); } catch (e) { /* sem captura, segue */ }
+      pintaArrasto();
+    });
+    // encaixa o dedo na direção reta mais próxima (horizontal, vertical ou diagonal)
+    function encaixa(a, k) {
+      var dx = k[0] - a[0], dy = k[1] - a[1];
+      if (!dx && !dy) return k;
+      var ang = Math.atan2(dy, dx);
+      var setor = Math.round(ang / (Math.PI / 4));
+      var ux = Math.round(Math.cos(setor * Math.PI / 4));
+      var uy = Math.round(Math.sin(setor * Math.PI / 4));
+      var passos = Math.max(Math.abs(dx), Math.abs(dy));
+      var bx = a[0] + ux * passos, by = a[1] + uy * passos;
+      bx = Math.max(0, Math.min(TAM - 1, bx));
+      by = Math.max(0, Math.min(TAM - 1, by));
+      // se bateu na borda, encurta mantendo a reta
+      passos = Math.min(Math.abs(bx - a[0]) || passos, Math.abs(by - a[1]) || passos);
+      if (ux && uy) passos = Math.min(Math.abs(bx - a[0]), Math.abs(by - a[1]));
+      return [a[0] + ux * passos, a[1] + uy * passos];
+    }
+    gradeEl.addEventListener("pointermove", function (ev) {
+      if (!arrasto) return;
+      var casa = casaNoPonto(ev);
+      if (!casa) return;
+      var k = encaixa(arrasto.a, casa.dataset.k.split(",").map(Number));
+      if (k[0] === arrasto.b[0] && k[1] === arrasto.b[1]) return;
+      arrasto.b = k;
+      if (k[0] !== arrasto.a[0] || k[1] !== arrasto.a[1]) arrasto.moveu = true;
+      pintaArrasto();
+    });
+    function soltaArrasto() {
+      if (!arrasto) return;
+      var a = arrasto.a, b = arrasto.b, moveu = arrasto.moveu;
+      arrasto = null;
+      pintaArrasto();
+      if (moveu) { suprimeClique = b[0] + "," + b[1]; confere(a, b); }
+    }
+    gradeEl.addEventListener("pointerup", soltaArrasto);
+    gradeEl.addEventListener("pointercancel", soltaArrasto);
   }
 
   var elCruz = document.getElementById("jogos-cruzadas");

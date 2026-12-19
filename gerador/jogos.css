@@ -12,9 +12,9 @@
 @media (max-width: 640px) { .cruzadas-dicas-caixa { grid-template-columns: 1fr; } }
 .cruzadas-dicas { list-style: none; padding: 0; margin: .5rem 0; }
 .cruzadas-dicas li { margin: .35rem 0; line-height: 1.45; }
-.caca-grade { display: grid; gap: 2px; max-width: 520px; margin: 1rem auto; }
+.caca-grade { display: grid; gap: 2px; max-width: 520px; margin: 1rem auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .caca-casa { aspect-ratio: 1; border: 1px solid var(--borda, #ddd6c9); border-radius: 4px; background: var(--folha, #fff); font: 700 clamp(13px, 3vw, 19px) Nunito, sans-serif; color: var(--tinta, #1f2430); cursor: pointer; padding: 0; }
-.caca-casa.marcada { background: #5b4be0; color: #fff; }
+.caca-casa.marcada, .caca-casa.arrastando { background: #5b4be0; color: #fff; }
 .caca-casa.achada { background: #0e7c86; color: #fff; border-color: #0e7c86; }
 .caca-lista { text-align: center; font-weight: 700; letter-spacing: .04em; }
 .caca-palavra.riscada { text-decoration: line-through; opacity: .45; }
