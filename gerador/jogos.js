@@ -1,0 +1,313 @@
+// Jogos do Cacau — palavras cruzadas e caça-palavras, um por dia.
+// Tudo roda no navegador: a edição do dia nasce de uma semente com a data,
+// então todo visitante joga o mesmo jogo e amanhã tem outro, sem servidor.
+(function () {
+  var BANCO = [
+    ["ENTROPIA", "A desordem que nunca diminui (ΔS ≥ 0)"],
+    ["FOTON", "Partícula de luz, sem massa e sem paciência"],
+    ["QUANTICA", "A mecânica onde o gato está vivo e morto"],
+    ["ORBITA", "O caminho de quem cai sem nunca chegar"],
+    ["GRAVIDADE", "A força que curva o espaço e derruba a xícara"],
+    ["ELETRON", "Negativo, leve e em volta do núcleo"],
+    ["NEUTRINO", "Atravessa a Terra como se ela não estivesse lá"],
+    ["RELATIVIDADE", "Einstein fez o tempo virar opinião local"],
+    ["TELESCOPIO", "Janela para o passado do universo"],
+    ["ECLIPSE", "Quando a Lua entra na frente do Sol"],
+    ["COMETA", "Visitante gelado com cauda de luz"],
+    ["GALAXIA", "Cidade de estrelas; moramos numa espiral"],
+    ["UNIVERSO", "Tudo o que existe, e ainda expandindo"],
+    ["ATOMO", "Quase tudo é espaço vazio, diz a física"],
+    ["VETOR", "Tem módulo, direção e sentido"],
+    ["PARABOLA", "A curva do chute perfeito"],
+    ["VELOCIDADE", "Distância dividida pelo tempo"],
+    ["LASER", "Luz alinhada, obediente e cortante"],
+    ["KENOSIS", "Esvaziar-se pelo outro, na teologia"],
+    ["FILOSOFIA", "Amor à sabedoria, desde os gregos"],
+    ["ONTOLOGIA", "O estudo do ser enquanto ser"],
+    ["METAFISICA", "Além da física, onde moram as perguntas grandes"],
+    ["LOGICA", "A arte de não se contradizer"],
+    ["ETICA", "O que devo fazer, e por quê"],
+    ["BIBLIA", "Biblioteca de livros num livro só"],
+    ["PROFETA", "Quem fala o que ninguém quer ouvir"],
+    ["GRACA", "Favor que não se compra nem se merece"],
+    ["ROMANCE", "História longa, com fôlego de maratona"],
+    ["SUSPENSE", "O gênero que não deixa fechar o livro"],
+    ["MISTERIO", "A pergunta que sustenta a história"],
+    ["POESIA", "Palavra com o peso exato"],
+    ["CONTO", "História curta, efeito longo"],
+    ["KAFKA", "Acordou transformado num inseto"],
+    ["ALGERNON", "O rato mais inteligente da literatura"],
+    ["HAYMITCH", "Mentor bêbado do Distrito 12"],
+    ["LIVRO", "Objeto que cabe um mundo"],
+    ["CAFE", "Combustível oficial da madrugada"],
+    ["BICICLETA", "Duas rodas e equilíbrio emprestado"],
+    ["GUITARRA", "Seis cordas, infinitas desculpas"],
+    ["PIPOCA", "Milho que explode de alegria"],
+    ["SORVETE", "Felicidade com prazo de validade curto"],
+    ["PRAIA", "Onde a areia encontra o mar"],
+    ["CHAVE", "Abre portas e fecha conversas"],
+    ["ESPELHO", "Mostra você, mas ao contrário"],
+    ["JANELA", "Quadro que muda sozinho"],
+    ["CADERNO", "Onde a ideia aprende a andar"],
+    ["TECLADO", "Piano de quem escreve código"],
+    ["MOCHILA", "Casa portátil nas costas"],
+    ["FARMACIA", "Onde a dor vai pedir desconto"],
+    ["PADARIA", "Perfume de pão quente às seis da manhã"],
+    ["MERCADO", "Labirinto com lista de compras"],
+    ["ESCOLA", "Onde o futuro senta na carteira"],
+    ["RELOGIO", "O carrasco educado do dia"],
+    ["OCULOS", "Duas janelas para enxergar melhor"],
+    ["BANANA", "Fruta que já vem embalada"],
+    ["LARANJA", "Vitamina C com casca laranja"],
+    ["QUEIJO", "Leite que aprendeu a esperar"],
+    ["ARROZ", "Companheiro fiel do feijão"],
+    ["MANGA", "Fruta e parte da camisa"],
+    ["CHUVA", "O céu devolvendo o que pegou emprestado"],
+    ["VENTO", "Ar com pressa"],
+    ["FLORESTA", "Cidade verde sem prefeito"],
+    ["AREIA", "Pedra moída pelo tempo"],
+    ["MARTE", "O planeta vermelho, vizinho cobiçado"],
+    ["JUPITER", "O gigante que protege a Terra de cometas"],
+    ["SATURNO", "O planeta dos anéis"],
+    ["NETUNO", "O azul distante do sistema solar"],
+    ["MERCURIO", "O mais rápido a dar a volta no Sol"],
+    ["LUA", "Companheira de maré e de insônia"],
+    ["ESTRELA", "Fornalha acesa a anos-luz daqui"],
+    ["NEWTON", "Viu a maçã cair e entendeu o céu"],
+    ["GALILEU", "Mesmo assim, ela se move"],
+    ["ALGORITMO", "Receita que o computador segue sem reclamar"],
+    ["INTERNET", "A rede que ligou o planeta"],
+    ["DADOS", "Matéria-prima da era digital"],
+    ["ANTENA", "Orelha de metal para ondas invisíveis"]
+  ];
+
+  function sementeHoje() {
+    var d = new Date();
+    return d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+  }
+  function rng(seed) {
+    var s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+  function embaralha(lista, rand) {
+    var a = lista.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // ---------- palavras cruzadas ----------
+  function montaCruzadas(rand) {
+    var palavras = embaralha(BANCO, rand).slice(0, 40);
+    var grade = {}; // "x,y" -> letra
+    var colocadas = [];
+    function pode(palavra, x, y, dx, dy) {
+      var cruzou = colocadas.length === 0;
+      for (var i = 0; i < palavra.length; i++) {
+        var cx = x + dx * i, cy = y + dy * i, k = cx + "," + cy;
+        if (grade[k] && grade[k] !== palavra[i]) return false;
+        if (grade[k] === palavra[i]) cruzou = true;
+        // vizinhos perpendiculares livres (exceto onde cruza)
+        var px = cx + dy, py = cy + dx, qx = cx - dy, qy = cy - dx;
+        if (!grade[k]) {
+          if (grade[px + "," + py] || grade[qx + "," + qy]) return false;
+        }
+      }
+      var antes = (x - dx) + "," + (y - dy);
+      var depois = (x + dx * palavra.length) + "," + (y + dy * palavra.length);
+      if (grade[antes] || grade[depois]) return false;
+      return cruzou;
+    }
+    function coloca(palavra, dica, x, y, dx, dy) {
+      for (var i = 0; i < palavra.length; i++) grade[(x + dx * i) + "," + (y + dy * i)] = palavra[i];
+      colocadas.push({ palavra: palavra, dica: dica, x: x, y: y, dx: dx, dy: dy });
+    }
+    var primeira = palavras.shift();
+    coloca(primeira[0], primeira[1], 0, 0, 1, 0);
+    var tentativas = 0;
+    while (palavras.length && colocadas.length < 12 && tentativas < 400) {
+      tentativas++;
+      var cand = palavras.shift();
+      var feito = false;
+      var bases = embaralha(colocadas, rand);
+      for (var b = 0; b < bases.length && !feito; b++) {
+        var base = bases[b];
+        for (var i = 0; i < base.palavra.length && !feito; i++) {
+          for (var j = 0; j < cand[0].length && !feito; j++) {
+            if (base.palavra[i] !== cand[0][j]) continue;
+            var dx = base.dy, dy = base.dx; // perpendicular
+            var x = base.x + base.dx * i - dx * j;
+            var y = base.y + base.dy * i - dy * j;
+            if (pode(cand[0], x, y, dx, dy)) { coloca(cand[0], cand[1], x, y, dx, dy); feito = true; }
+          }
+        }
+      }
+      if (!feito && tentativas < 200) palavras.push(cand);
+    }
+    // normaliza coordenadas
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    Object.keys(grade).forEach(function (k) {
+      var p = k.split(",").map(Number);
+      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+      minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    });
+    var nova = {};
+    Object.keys(grade).forEach(function (k) {
+      var p = k.split(",").map(Number);
+      nova[(p[0] - minX) + "," + (p[1] - minY)] = grade[k];
+    });
+    colocadas.forEach(function (c) { c.x -= minX; c.y -= minY; });
+    // numeração
+    var inicios = {};
+    colocadas.forEach(function (c) { inicios[c.x + "," + c.y] = true; });
+    var num = 0, numeros = {};
+    for (var yy = 0; yy <= maxY - minY; yy++)
+      for (var xx = 0; xx <= maxX - minX; xx++)
+        if (inicios[xx + "," + yy]) numeros[xx + "," + yy] = ++num;
+    colocadas.forEach(function (c) { c.numero = numeros[c.x + "," + c.y]; });
+    return { grade: nova, largura: maxX - minX + 1, altura: maxY - minY + 1, palavras: colocadas, numeros: numeros };
+  }
+
+  function desenhaCruzadas(el) {
+    var rand = rng(sementeHoje());
+    var jogo = montaCruzadas(rand);
+    var html = '<div class="cruzadas-grade" style="grid-template-columns:repeat(' + jogo.largura + ',1fr)">';
+    for (var y = 0; y < jogo.altura; y++) {
+      for (var x = 0; x < jogo.largura; x++) {
+        var k = x + "," + y;
+        if (jogo.grade[k]) {
+          html += '<label class="cruzadas-casa">' +
+            (jogo.numeros[k] ? '<span class="cruzadas-num">' + jogo.numeros[k] + '</span>' : '') +
+            '<input maxlength="1" data-k="' + k + '" autocomplete="off" aria-label="casa ' + k + '"></label>';
+        } else {
+          html += '<span class="cruzadas-vazia"></span>';
+        }
+      }
+    }
+    html += '</div>';
+    var horiz = jogo.palavras.filter(function (p) { return p.dx === 1; }).sort(function (a, b) { return a.numero - b.numero; });
+    var vert = jogo.palavras.filter(function (p) { return p.dy === 1; }).sort(function (a, b) { return a.numero - b.numero; });
+    function lista(titulo, itens) {
+      return '<h3>' + titulo + '</h3><ol class="cruzadas-dicas">' + itens.map(function (p) {
+        return '<li><b>' + p.numero + '.</b> ' + p.dica + ' <small>(' + p.palavra.length + ')</small></li>';
+      }).join("") + '</ol>';
+    }
+    html += '<div class="cruzadas-dicas-caixa">' + lista("Horizontais", horiz) + lista("Verticais", vert) + '</div>';
+    html += '<p class="jogos-acoes"><button type="button" class="jogos-btn" id="cruzadas-conferir">Conferir</button> ' +
+      '<button type="button" class="jogos-btn jogos-btn-claro" id="cruzadas-revelar">Revelar respostas</button> ' +
+      '<span class="jogos-status" id="cruzadas-status" aria-live="polite"></span></p>';
+    el.innerHTML = html;
+    el.querySelectorAll("input").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, "");
+        inp.classList.remove("errada", "certa");
+      });
+    });
+    document.getElementById("cruzadas-conferir").addEventListener("click", function () {
+      var certas = 0, total = 0;
+      el.querySelectorAll("input").forEach(function (inp) {
+        total++;
+        var ok = inp.value === jogo.grade[inp.dataset.k];
+        inp.classList.toggle("certa", ok && !!inp.value);
+        inp.classList.toggle("errada", !ok && !!inp.value);
+        if (ok) certas++;
+      });
+      document.getElementById("cruzadas-status").textContent =
+        certas === total ? "Fechou a grade inteira. Amanhã tem outra." : certas + " de " + total + " letras certas.";
+    });
+    document.getElementById("cruzadas-revelar").addEventListener("click", function () {
+      el.querySelectorAll("input").forEach(function (inp) {
+        inp.value = jogo.grade[inp.dataset.k];
+        inp.classList.add("certa"); inp.classList.remove("errada");
+      });
+      document.getElementById("cruzadas-status").textContent = "Respostas reveladas. Amanhã tem outra.";
+    });
+  }
+
+  // ---------- caça-palavras ----------
+  function desenhaCaca(el) {
+    var rand = rng(sementeHoje() + 777);
+    var TAM = 12;
+    var escolhidas = embaralha(BANCO, rand).filter(function (p) { return p[0].length <= TAM; }).slice(0, 8);
+    var grade = [];
+    for (var i = 0; i < TAM; i++) { grade.push(new Array(TAM).fill("")); }
+    var dirs = [[1, 0], [0, 1], [1, 1], [-1, 1]];
+    var postas = [];
+    escolhidas.forEach(function (par) {
+      var palavra = par[0];
+      for (var t = 0; t < 200; t++) {
+        var d = dirs[Math.floor(rand() * dirs.length)];
+        var x = Math.floor(rand() * TAM), y = Math.floor(rand() * TAM);
+        var fimX = x + d[0] * (palavra.length - 1), fimY = y + d[1] * (palavra.length - 1);
+        if (fimX < 0 || fimX >= TAM || fimY < 0 || fimY >= TAM) continue;
+        var ok = true;
+        for (var j = 0; j < palavra.length; j++) {
+          var atual = grade[y + d[1] * j][x + d[0] * j];
+          if (atual && atual !== palavra[j]) { ok = false; break; }
+        }
+        if (!ok) continue;
+        var casas = [];
+        for (var j2 = 0; j2 < palavra.length; j2++) {
+          grade[y + d[1] * j2][x + d[0] * j2] = palavra[j2];
+          casas.push((x + d[0] * j2) + "," + (y + d[1] * j2));
+        }
+        postas.push({ palavra: palavra, casas: casas });
+        break;
+      }
+    });
+    var letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    var html = '<div class="caca-grade" style="grid-template-columns:repeat(' + TAM + ',1fr)">';
+    for (var y = 0; y < TAM; y++)
+      for (var x = 0; x < TAM; x++) {
+        if (!grade[y][x]) grade[y][x] = letras[Math.floor(rand() * 26)];
+        html += '<button type="button" class="caca-casa" data-k="' + x + "," + y + '">' + grade[y][x] + '</button>';
+      }
+    html += '</div><p class="caca-lista">' + postas.map(function (p) {
+      return '<span class="caca-palavra" data-palavra="' + p.palavra + '">' + p.palavra + '</span>';
+    }).join(" · ") + '</p>';
+    html += '<p class="jogos-acoes"><span class="jogos-status" id="caca-status" aria-live="polite">Clique na primeira e na última letra de cada palavra.</span></p>';
+    el.innerHTML = html;
+    var inicio = null, achadas = 0;
+    el.querySelectorAll(".caca-casa").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!inicio) { inicio = btn; btn.classList.add("marcada"); return; }
+        var a = inicio.dataset.k.split(",").map(Number);
+        var b = btn.dataset.k.split(",").map(Number);
+        inicio.classList.remove("marcada");
+        var dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+        var passos = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+        var casas = [], palavra = "";
+        if (passos > 0 && (a[0] === b[0] || a[1] === b[1] || Math.abs(b[0] - a[0]) === Math.abs(b[1] - a[1]))) {
+          for (var s = 0; s <= passos; s++) {
+            var cx = a[0] + dx * s, cy = a[1] + dy * s;
+            casas.push(cx + "," + cy);
+            palavra += grade[cy][cx];
+          }
+        }
+        var reversa = palavra.split("").reverse().join("");
+        var alvo = postas.find(function (p) {
+          return (p.palavra === palavra || p.palavra === reversa) &&
+            p.casas.slice().sort().join("|") === casas.slice().sort().join("|");
+        });
+        if (alvo && !alvo.achada) {
+          alvo.achada = true; achadas++;
+          casas.forEach(function (k) {
+            el.querySelector('[data-k="' + k + '"]').classList.add("achada");
+          });
+          el.querySelector('[data-palavra="' + alvo.palavra + '"]').classList.add("riscada");
+          document.getElementById("caca-status").textContent =
+            achadas === postas.length ? "Achou todas. Amanhã tem outro." : "Achou " + alvo.palavra + " — faltam " + (postas.length - achadas) + ".";
+        }
+        inicio = null;
+      });
+    });
+  }
+
+  var elCruz = document.getElementById("jogos-cruzadas");
+  var elCaca = document.getElementById("jogos-caca");
+  if (elCruz) desenhaCruzadas(elCruz);
+  if (elCaca) desenhaCaca(elCaca);
+})();
