@@ -1,0 +1,73 @@
+/* ============================================================
+   Efeito de Natal (temporário — semana do Natal de 2026)
+   Só umas coisinhas: neve leve, luzinhas no cabeçalho e um
+   gorro no logo. Para remover depois do Natal: apagar este
+   arquivo e o natal.js e pôr NATAL = False no site.py
+   (ou só desligar o interruptor).
+   ============================================================ */
+
+/* neve: canvas fixo atrás do cabeçalho, sem bloquear cliques */
+.natal-neve {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* luzinhas discretas na borda de baixo do cabeçalho */
+.topo-dentro { position: relative; }
+.topo-dentro::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: -3px;
+  height: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 2.5px at 4px 3px, #e4572e 98%, transparent) 0 0 / 56px 6px repeat-x,
+    radial-gradient(circle 2.5px at 4px 3px, #e9b44c 98%, transparent) 14px 0 / 56px 6px repeat-x,
+    radial-gradient(circle 2.5px at 4px 3px, #0e7c86 98%, transparent) 28px 0 / 56px 6px repeat-x,
+    radial-gradient(circle 2.5px at 4px 3px, #5b4be0 98%, transparent) 42px 0 / 56px 6px repeat-x;
+  animation: natal-pisca 2.6s ease-in-out infinite alternate;
+}
+@keyframes natal-pisca {
+  from { opacity: .45; }
+  to   { opacity: 1; }
+}
+
+/* gorro de Papai Noel no logo */
+.logo-nome { position: relative; }
+.logo-nome::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: -2px;
+  width: 24px;
+  height: 17px;
+  background: #c23b2e;
+  clip-path: polygon(8% 100%, 38% 6%, 58% 0%, 96% 34%, 78% 52%, 92% 100%);
+  transform: rotate(-10deg);
+  transform-origin: 20% 100%;
+  pointer-events: none;
+}
+.logo-nome::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 26px;
+  height: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(31, 36, 48, .14);
+  border-radius: 999px;
+  transform: rotate(-10deg);
+  transform-origin: 20% 50%;
+  box-shadow: 22px -11px 0 -1px #ffffff;
+  pointer-events: none;
+}
+
+/* quem prefere menos movimento: sem piscar (a neve o JS já desliga) */
+@media (prefers-reduced-motion: reduce) {
+  .topo-dentro::after { animation: none; opacity: .8; }
+}
