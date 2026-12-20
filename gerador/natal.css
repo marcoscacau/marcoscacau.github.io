@@ -1,7 +1,7 @@
 /* ============================================================
    Efeito de Natal (temporário — semana do Natal de 2026)
-   Só umas coisinhas: neve leve, luzinhas no cabeçalho e um
-   gorro no logo. Para remover depois do Natal: apagar este
+   Só umas coisinhas: neve leve, luzinhas no cabeçalho, um
+   gorro no logo e um Papai Noel acenando no canto. Para remover depois do Natal: apagar este
    arquivo e o natal.js e pôr NATAL = False no site.py
    (ou só desligar o interruptor).
    ============================================================ */
@@ -67,7 +67,41 @@
   pointer-events: none;
 }
 
-/* quem prefere menos movimento: sem piscar (a neve o JS já desliga) */
+/* Papai Noel acenando no canto inferior direito, sem bloquear cliques */
+.natal-noel {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  width: 84px;
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(31, 36, 48, .18));
+  animation: natal-balanca 2.4s ease-in-out infinite alternate;
+}
+.natal-noel svg { display: block; width: 100%; height: auto; }
+.natal-braco {
+  transform-box: view-box;
+  transform-origin: 86px 90px;   /* o ombro */
+  animation: natal-tchau 1.5s ease-in-out infinite alternate;
+}
+@keyframes natal-tchau {
+  from { transform: rotate(-7deg); }
+  to   { transform: rotate(15deg); }
+}
+@keyframes natal-balanca {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-3px); }
+}
+@media (max-width: 640px) {
+  .natal-noel { width: 58px; right: 8px; bottom: 6px; }
+}
+@media (max-width: 340px) {
+  .natal-noel { display: none; }
+}
+
+/* quem prefere menos movimento: sem piscar nem acenar
+   (a neve o JS já desliga; o Papai Noel fica parado) */
 @media (prefers-reduced-motion: reduce) {
   .topo-dentro::after { animation: none; opacity: .8; }
+  .natal-noel, .natal-braco { animation: none; }
 }
