@@ -576,7 +576,7 @@
       niveis: {
         facil: "Grade pequena, 7 palavras curtas e dicas diretas, sem desvio.",
         medio: "O formato de sempre: umas 12 palavras e dicas com trocadilho.",
-        dificil: "Grade grande, 15 palavras longas e dicas sem dizer o tamanho."
+        dificil: "Grade grande, umas 15 palavras longas e dicas sem dizer o tamanho."
       }
     },
     caca: {
