@@ -590,11 +590,11 @@ privacidade = f'''<section class="vista" id="privacidade">
 </section>'''
 
 # página de jogos: painel para escolher jogo e nível; as partidas diárias
-# (palavras cruzadas e caça-palavras) rodam no navegador, ver jogos.js
+# (cruzadas, caça-palavras, sudoku, forca, memória e termo) rodam no navegador, ver jogos.js
 jogos = f'''<section class="vista" id="jogos">
   <article class="folha post">
-    <span class="kicker">Jogos</span><h1 class="titulo-post">Um jogo por dia</h1>
-    <p class="linha-fina">Palavras cruzadas e caça-palavras com física, literatura e teologia. Escolha o jogo e o nível de dificuldade — todo dia uma edição nova, a mesma para todo mundo que passar por aqui.</p>
+    <span class="kicker">Jogos</span><h1 class="titulo-post">Jogos de todo dia</h1>
+    <p class="linha-fina">Palavras cruzadas, caça-palavras, sudoku, forca, memória e termo — com física, literatura e teologia no meio. Escolha o jogo e o nível de dificuldade: todo dia uma edição nova, a mesma para todo mundo que passar por aqui.</p>
     <div id="jogos-app"><noscript><p>Os jogos rodam no navegador e precisam de JavaScript ligado.</p></noscript></div>
   </article>
 </section>'''
@@ -644,7 +644,7 @@ def caminhos(h):
 info = {"inicio": ("Cacau — Física, Ficção e Teologia", BIO, None), "sobre": ("Sobre · Cacau", BIO, FOTO),
         "notas": ("Notas curtas · Cacau", "Pensamentos rápidos, entre um texto e outro.", NOTAS[0]["imagem"] if NOTAS else None),
         "biblioteca": ("Biblioteca · Cacau", "Resumos de livros.", LIVROS[0]["capa"] if LIVROS else None),
-        "links": ("Cacau · links", BIO, FOTO), "contato": ("Contato · Cacau", "Fale com Marcos Vinicius, o Cacau.", FOTO), "privacidade": ("Política de Privacidade · Cacau", "Como este site trata dados de quem visita.", None), "jogos": ("Jogos · Cacau", "Palavras cruzadas e caça-palavras diários de física, literatura e teologia.", FOTO), "painel": ("Painel · Cacau", "Visitas e curtidas.", None)}
+        "links": ("Cacau · links", BIO, FOTO), "contato": ("Contato · Cacau", "Fale com Marcos Vinicius, o Cacau.", FOTO), "privacidade": ("Política de Privacidade · Cacau", "Como este site trata dados de quem visita.", None), "jogos": ("Jogos · Cacau", "Palavras cruzadas, caça-palavras, sudoku, forca, memória e termo diários, com física, literatura e teologia.", FOTO), "painel": ("Painel · Cacau", "Visitas e curtidas.", None)}
 for t in ORDEM_TEMAS:
     info[slugt(t)] = (f"{t} · Cacau", DESCRICAO_TEMA.get(t) or f"Textos de {t.lower()} de Marcos Vinicius (Cacau).", None)
 for p in posts:
@@ -654,11 +654,13 @@ for l in LIVROS:
 
 menu = "".join(f'<a href="#{slugt(t)}">{e(t)}</a>' for t in ORDEM_TEMAS)
 menu += ('<a href="#biblioteca">Biblioteca</a>' if TEM_LIVROS else "") + ('<a href="#notas">Notas</a>' if TEM_NOTAS else "") + '<a href="#jogos">Jogos</a>'
-NATAL = True   # efeito temporário da semana do Natal de 2026 (neve, luzinhas, gorro no logo); desligar depois: NATAL = False
+NATAL = True   # efeito temporário da semana do Natal de 2026 (neve, luzinhas, gorro no logo, Papai Noel e mensagens de Natal ao completar os jogos); desligar depois: NATAL = False
 CSS = open(os.path.join(S, "site.css"), encoding="utf-8").read() + "\n" + open(os.path.join(S, "jogos.css"), encoding="utf-8").read()
 JS = open(os.path.join(S, "site.js"), encoding="utf-8").read() + "\n" + open(os.path.join(S, "jogos.js"), encoding="utf-8").read()
 if NATAL:
     CSS += "\n" + open(os.path.join(S, "natal.css"), encoding="utf-8").read()
+    CSS += "\n" + open(os.path.join(S, "natal-jogos.css"), encoding="utf-8").read()
+    JS += "\n" + open(os.path.join(S, "natal-jogos.js"), encoding="utf-8").read()
     JS += "\n" + open(os.path.join(S, "natal.js"), encoding="utf-8").read()
 VER = hashlib.sha1((CSS + JS).encode()).hexdigest()[:8]                  # muda o nome quando o visual muda (sem cache velho)
 open(os.path.join(SITE, "site.css"), "w", encoding="utf-8", newline="\n").write(CSS)
