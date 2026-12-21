@@ -4,7 +4,7 @@ subtitulo: ''
 data: '2025-12-15'
 temas:
 - Apresentação
-capa: /conteudo/imagens/91e31778dd0c.jpg
+capa: /conteudo/imagens/sejam-bem-vindos.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/sejam-bem-vindos
 curtidas_substack: 3
