@@ -1,0 +1,62 @@
+/* Cartão de mensagem de Natal ao completar um jogo (temporário —
+   semana do Natal de 2026). Carregado só com NATAL = True no
+   gerador/site.py. Remover junto com o natal-jogos.js. */
+.natal-jogos-fundo {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem; background: rgba(31, 36, 48, .55);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.natal-jogos-cartao {
+  position: relative; width: min(480px, 100%);
+  background: var(--folha, #fff); color: var(--tinta, #1f2430);
+  border-radius: 24px; padding: 2.2rem 1.8rem 1.8rem;
+  text-align: center; box-shadow: 0 24px 60px rgba(31, 36, 48, .35);
+  animation: natal-jogos-entra .35s ease;
+}
+@keyframes natal-jogos-entra {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .natal-jogos-cartao { animation: none; }
+  .natal-jogos-luzes { animation: none; }
+}
+/* luzinhas no topo do cartão, nas cores do site */
+.natal-jogos-luzes {
+  position: absolute; top: 12px; left: 24px; right: 24px; height: 8px;
+  background-image:
+    radial-gradient(circle at 4px 4px, #e4572e 3.2px, transparent 3.8px),
+    radial-gradient(circle at 4px 4px, #e9b44c 3.2px, transparent 3.8px),
+    radial-gradient(circle at 4px 4px, #0e7c86 3.2px, transparent 3.8px),
+    radial-gradient(circle at 4px 4px, #5b4be0 3.2px, transparent 3.8px);
+  background-size: 64px 8px;
+  background-position: 0 0, 16px 0, 32px 0, 48px 0;
+  background-repeat: repeat-x;
+  animation: natal-jogos-pisca 1.6s ease-in-out infinite alternate;
+}
+@keyframes natal-jogos-pisca {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+.natal-jogos-estrela { width: 52px; height: 52px; fill: #e9b44c; margin: .2rem auto .4rem; display: block; }
+.natal-jogos-kicker {
+  font: 800 .72rem Nunito, sans-serif; text-transform: uppercase;
+  letter-spacing: .1em; color: #c2410c; margin: 0 0 .4rem;
+}
+.natal-jogos-titulo {
+  font-family: var(--titulo, Nunito, sans-serif); font-weight: 900;
+  font-size: clamp(1.4rem, 5vw, 1.8rem); letter-spacing: -.01em; margin: 0 0 .6rem;
+}
+.natal-jogos-texto { line-height: 1.65; color: var(--suave, #5c6470); margin: 0 auto 1.4rem; max-width: 38ch; }
+.natal-jogos-botoes { display: flex; flex-wrap: wrap; gap: .55rem; justify-content: center; }
+.natal-jogos-btn {
+  font: 800 15px Nunito, sans-serif; background: #c23b2e; color: #fff;
+  border: 0; border-radius: 999px; padding: .6rem 1.25rem; cursor: pointer;
+}
+.natal-jogos-btn:hover { background: #a93226; }
+.natal-jogos-claro {
+  background: transparent; color: var(--tinta, #1f2430);
+  border: 1.5px solid var(--linha, #e7e1d7);
+}
+.natal-jogos-claro:hover { background: transparent; border-color: var(--tinta, #1f2430); }
