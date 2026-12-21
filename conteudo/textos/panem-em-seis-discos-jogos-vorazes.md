@@ -1,6 +1,6 @@
 ---
 titulo: 'Panem em seis discos: Jogos Vorazes ganha coleção completa — e livro novo, por enquanto, nada'
-subtitulo: 'Radar Liter&#225;rio: a Lionsgate abriu a pr&#233;-venda da caixa com os seis filmes em 4K, mas Suzanne Collins n&#227;o anunciou livro novo'
+subtitulo: 'Radar Literário: a Lionsgate abriu a pré-venda da caixa com os seis filmes em 4K, mas Suzanne Collins não anunciou livro novo'
 data: '2026-12-18'
 temas:
 - Radar Literário
