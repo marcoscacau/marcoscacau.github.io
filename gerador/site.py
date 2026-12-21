@@ -589,13 +589,13 @@ privacidade = f'''<section class="vista" id="privacidade">
   </article>
 </section>'''
 
-# página de jogos: palavras cruzadas e caça-palavras diários (rodam no navegador, ver jogos.js)
+# página de jogos: painel para escolher jogo e nível; as partidas diárias
+# (palavras cruzadas e caça-palavras) rodam no navegador, ver jogos.js
 jogos = f'''<section class="vista" id="jogos">
   <article class="folha post">
     <span class="kicker">Jogos</span><h1 class="titulo-post">Um jogo por dia</h1>
-    <p class="linha-fina">Palavras cruzadas e caça-palavras com física, literatura e teologia. Todo dia uma edição nova — a mesma para todo mundo que passar por aqui.</p>
-    <div class="jogos-bloco"><h2>Palavras cruzadas de hoje</h2><div id="jogos-cruzadas"></div></div>
-    <div class="jogos-bloco"><h2>Caça-palavras de hoje</h2><div id="jogos-caca"></div></div>
+    <p class="linha-fina">Palavras cruzadas e caça-palavras com física, literatura e teologia. Escolha o jogo e o nível de dificuldade — todo dia uma edição nova, a mesma para todo mundo que passar por aqui.</p>
+    <div id="jogos-app"><noscript><p>Os jogos rodam no navegador e precisam de JavaScript ligado.</p></noscript></div>
   </article>
 </section>'''
 tudo = inicio + paginas_tema + paginas_extras + artigos + sobre + contato + privacidade + jogos + links_pag + painel
