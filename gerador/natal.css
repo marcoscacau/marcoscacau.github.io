@@ -76,21 +76,13 @@
   z-index: 6;
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(31, 36, 48, .18));
-  animation: natal-balanca 2.4s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+  animation: natal-balanca 1.6s ease-in-out infinite alternate;
 }
-.natal-noel svg { display: block; width: 100%; height: auto; }
-.natal-braco {
-  transform-box: view-box;
-  transform-origin: 86px 90px;   /* o ombro */
-  animation: natal-tchau 1.5s ease-in-out infinite alternate;
-}
-@keyframes natal-tchau {
-  from { transform: rotate(-7deg); }
-  to   { transform: rotate(15deg); }
-}
+.natal-noel img { display: block; width: 100%; height: auto; }
 @keyframes natal-balanca {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-3px); }
+  from { transform: translateY(0) rotate(-2deg); }
+  to   { transform: translateY(-3px) rotate(2deg); }
 }
 @media (max-width: 640px) {
   .natal-noel { width: 64px; right: 8px; bottom: 6px; }
@@ -103,5 +95,5 @@
    (a neve o JS já desliga; o bonequinho fica parado) */
 @media (prefers-reduced-motion: reduce) {
   .topo-dentro::after { animation: none; opacity: .8; }
-  .natal-noel, .natal-braco { animation: none; }
+  .natal-noel { animation: none; }
 }
