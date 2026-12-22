@@ -2,7 +2,9 @@
 titulo: 'A Termodinâmica do Apetite: O Que Jantar Secreto Expõe Sobre a Fome que Não Confessamos'
 subtitulo: At&#233; onde a ambi&#231;&#227;o vai quando a conta n&#227;o fecha
 data: '2026-12-17'
-temas: []
+temas:
+- Literatura
+- Física
 capa: /conteudo/imagens/0fc49c8617c0.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/a-termodinamica-do-apetite-o-que

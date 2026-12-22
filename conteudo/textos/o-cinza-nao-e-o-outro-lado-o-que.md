@@ -2,7 +2,8 @@
 titulo: 'O Cinza Não É o Outro Lado: O Que Resta Quando Nenhuma Resposta Anestesia'
 subtitulo: Religião, física ou o nada — testei os três, e nenhum deles desliga a pergunta
 data: '2026-12-18'
-temas: []
+temas:
+- Física
 capa: /conteudo/imagens/40a23655e8f0.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/o-cinza-nao-e-o-outro-lado-o-que
