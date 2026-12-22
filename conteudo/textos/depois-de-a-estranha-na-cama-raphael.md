@@ -2,7 +2,8 @@
 titulo: Depois de A Estranha na Cama, Raphael Montes volta ao Globoplay com Uma Mulher no Escuro
 subtitulo: 'Radar Literário: o romance vencedor do Jabuti vira série, sem elenco nem data por enquanto'
 data: '2026-12-19'
-temas: []
+temas:
+- Radar Literário
 capa: /conteudo/imagens/1c68ed6ae547.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/depois-de-a-estranha-na-cama-raphael

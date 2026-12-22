@@ -1,8 +1,11 @@
-"""Traz os textos novos do Substack para conteudo/textos (o GitHub roda isto uma vez por dia).
+"""Traz os textos novos do Substack para conteudo/textos (o GitHub roda isto algumas vezes por dia).
 
 Só entra texto público que nunca foi importado (lista em gerador/dados/vistos.json). Por isso, um texto
-que você apagou do site não volta. O texto novo chega sem tema: escolha os temas no editor.
-Exceção: texto da seção "Radar Literário" do Substack já entra no tema Radar Literário do site.
+que você apagou do site não volta. Texto de seção mapeada (Radar Literário, Acadêmico) já entra no tema
+correspondente do site; texto sem seção mapeada chega sem tema, para escolher no editor. A cada rodada,
+texto já importado que ficou sem tema e aparece no feed de uma seção mapeada ganha o tema dela — assim
+uma falha passageira do feed na importação não deixa o texto fora das categorias para sempre. Tema já
+escolhido nunca é sobrescrito.
 """
 import os, re, json, html, time, hashlib, io, unicodedata, urllib.request, urllib.parse
 from html.parser import HTMLParser
@@ -16,11 +19,14 @@ VISTOS = os.path.join(RAIZ, "gerador", "dados", "vistos.json")
 BASE = "https://marcoscacau.substack.com"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
-# Seção do Substack -> tema do site. Só o Radar entra direto; o resto continua sem tema,
-# para o Cacau escolher no editor. A comparação ignora acento, caixa e hífen.
-SECAO_TEMA = {"radar literario": "Radar Literário"}
+# Seção do Substack -> tema do site (só temas que já existem no site; ver ORDEM_TEMAS
+# em site.py). "Acadêmico" é a seção dos ensaios de física do Cacau, então cai em Física
+# como tema principal — ele pode acrescentar temas secundários no editor. Seção sem
+# correspondente aqui continua sem tema, para o Cacau escolher no editor.
+# A comparação ignora acento, caixa e hífen.
+SECAO_TEMA = {"radar literario": "Radar Literário", "academico": "Física"}
 # Slug da seção no Substack -> tema do site, para conferir pelo feed da própria seção.
-SECAO_SLUG_TEMA = {"radar-literario": "Radar Literário"}
+SECAO_SLUG_TEMA = {"radar-literario": "Radar Literário", "academico": "Física"}
 
 
 def _norm(s):
@@ -219,6 +225,7 @@ def pelo_feed():
     """Plano B: o feed RSS traz os textos públicos recentes com o texto inteiro (a API às vezes recusa servidores)."""
     import xml.etree.ElementTree as ET
     from email.utils import parsedate_to_datetime
+    from zoneinfo import ZoneInfo
     raiz = ET.fromstring(get(f"{BASE}/feed", tent=3))
     ns = {"content": "http://purl.org/rss/1.0/modules/content/"}
     out = []
@@ -230,7 +237,8 @@ def pelo_feed():
         enc = it.find("enclosure")
         out.append(({"slug": m.group(1), "audience": "everyone", "reaction_count": 0,
                      "_categorias": [(c.text or "").strip() for c in it.findall("category")],
-                     "post_date": parsedate_to_datetime(it.findtext("pubDate")).strftime("%Y-%m-%d")},
+                     # pubDate vem em UTC: texto publicado à noite cairia no dia seguinte
+                     "post_date": parsedate_to_datetime(it.findtext("pubDate")).astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%Y-%m-%d")},
                     {"title": it.findtext("title") or m.group(1), "subtitle": it.findtext("description") or "",
                      "body_html": it.findtext("content:encoded", namespaces=ns) or "", "canonical_url": link,
                      "cover_image": enc.get("url") if enc is not None else ""}))
@@ -301,6 +309,34 @@ def pela_api(ja):
             yield a, json.loads(get(f"{BASE}/api/v1/posts/{a['slug']}"))
 
 
+def reclassificar_sem_tema(tema_por_slug):
+    """Texto já importado com temas vazio ganha o tema da seção dele no Substack.
+
+    A classificação na importação é de uma vez só: se o feed da seção falhar
+    naquela rodada, o texto entra sem tema e some das páginas de categoria.
+    Aqui, a cada rodada, quem está sem tema e aparece no feed de uma seção
+    mapeada é reclassificado. Tema já escolhido (manual ou não) nunca muda.
+    """
+    reclassificados = []
+    for nome in sorted(os.listdir(TEXTOS)):
+        if not nome.endswith(".md"):
+            continue
+        tema = tema_por_slug.get(nome[:-3])
+        if not tema:
+            continue
+        caminho = os.path.join(TEXTOS, nome)
+        with open(caminho, encoding="utf-8") as f:
+            conteudo = f.read()
+        novo, n = re.subn(r"(?m)^temas: \[\]$", f"temas:\n- {tema}", conteudo, count=1)
+        if n:
+            with open(caminho, "w", encoding="utf-8", newline="\n") as f:
+                f.write(novo)
+            reclassificados.append(nome[:-3])
+    if reclassificados:
+        print("Substack: textos reclassificados pelo feed da seção:", reclassificados)
+    return reclassificados
+
+
 def importar():
     os.makedirs(TEXTOS, exist_ok=True)
     os.makedirs(IMAGENS, exist_ok=True)
@@ -321,6 +357,7 @@ def importar():
     for slug_secao, tema in SECAO_SLUG_TEMA.items():
         for slug_post in slugs_da_secao(slug_secao):
             tema_por_slug[slug_post] = tema
+    reclassificar_sem_tema(tema_por_slug)
     novos = []
     for a, p in fonte:
         if a["slug"] in ja or os.path.exists(os.path.join(TEXTOS, a["slug"] + ".md")):

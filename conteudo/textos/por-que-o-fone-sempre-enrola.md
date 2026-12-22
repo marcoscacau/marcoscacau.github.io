@@ -2,7 +2,8 @@
 titulo: Por Que o Fone Sempre Enrola
 subtitulo: 'F&#237;sica em um par&#225;grafo: h&#225; um jeito certo e mil jeitos errados'
 data: '2026-12-18'
-temas: []
+temas:
+- Física
 capa: /conteudo/imagens/a6712e37613f.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/por-que-o-fone-sempre-enrola
