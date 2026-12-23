@@ -1,6 +1,6 @@
 ---
 titulo: 'A Estranha na Cama ganha data na Netflix: 20 de janeiro'
-subtitulo: 'Radar Liter&#225;rio: o suspense de Raphael Montes chega ao streaming &#8212; e o livro vem primeiro'
+subtitulo: 'Radar Literário: o suspense de Raphael Montes chega ao streaming — e o livro vem primeiro'
 data: '2026-12-17'
 temas:
 - Radar Literário

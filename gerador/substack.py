@@ -259,7 +259,7 @@ def pelo_leitor():
         capa = (it.get("enclosure") or {}).get("link") or it.get("thumbnail") or ""
         out.append(({"slug": m.group(1), "audience": "everyone", "reaction_count": 0, "post_date": it.get("pubDate", "")[:10],
                      "_categorias": it.get("categories") or []},
-                    {"title": it.get("title") or m.group(1), "subtitle": html.unescape(re.sub(r"<[^>]+>", "", it.get("description") or "")).strip(),
+                    {"title": it.get("title") or m.group(1), "subtitle": re.sub(r"<[^>]+>", "", it.get("description") or "").strip(),
                      "body_html": it.get("content") or "", "canonical_url": it.get("link"), "cover_image": capa, "_leitor": True}))
     return out
 
@@ -373,11 +373,15 @@ def importar():
             capa = baixa_imagem(p["cover_image"]) if p.get("cover_image") else ""
         if capa and H and capa in H[0] and H[0].startswith("<figure>"):
             H.pop(0)                                         # a capa já abre o texto: fica só como capa
-        sub = (p.get("subtitle") or "").strip()
-        if sub.lower() == p["title"].strip().lower():
+        # Título e subtítulo são texto puro: o feed RSS entrega a descrição com
+        # entidades HTML (&#225; etc.), então decodifica aqui, uma vez só, para
+        # gravar o .md limpo — o gerador escapa de novo ao montar a página.
+        titulo = html.unescape(p["title"] or "").strip()
+        sub = html.unescape(p.get("subtitle") or "").strip()
+        if sub.lower() == titulo.lower():
             sub = ""
         tema = tema_da_secao(a, p) or tema_por_slug.get(a["slug"])
-        meta = {"titulo": p["title"].strip(), "subtitulo": sub, "data": a["post_date"][:10],
+        meta = {"titulo": titulo, "subtitulo": sub, "data": a["post_date"][:10],
                 "temas": [tema] if tema else [], "capa": capa,
                 "publicar": True, "substack": p.get("canonical_url") or f"{BASE}/p/{a['slug']}",
                 "curtidas_substack": a.get("reaction_count") or 0}

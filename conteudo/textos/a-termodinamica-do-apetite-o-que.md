@@ -1,6 +1,6 @@
 ---
 titulo: 'A Termodinâmica do Apetite: O Que Jantar Secreto Expõe Sobre a Fome que Não Confessamos'
-subtitulo: At&#233; onde a ambi&#231;&#227;o vai quando a conta n&#227;o fecha
+subtitulo: Até onde a ambição vai quando a conta não fecha
 data: '2026-12-17'
 temas:
 - Literatura
