@@ -42,6 +42,8 @@ HOJE = datetime.date.today().isoformat()
 SUBSTACK = CFG.get("substack") or "https://marcoscacau.substack.com"
 INSTAGRAM = CFG.get("instagram") or "https://www.instagram.com/marcos_cacau/"
 X_URL = CFG.get("x") or "https://x.com/leitordamanha"
+GITHUB = CFG.get("github") or "https://github.com/marcoscacau"
+THREADS = CFG.get("threads") or "https://www.threads.net/@marcos_cacau"
 arroba = lambda u: "@" + u.rstrip("/").split("/")[-1].lstrip("@")
 IC = {
     "instagram": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>',
@@ -51,6 +53,9 @@ IC = {
 REDES = [("instagram", "Instagram", arroba(INSTAGRAM), INSTAGRAM), ("x", "X", arroba(X_URL), X_URL),
          ("substack", "Substack", SUBSTACK.split("//")[-1].split(".")[0], SUBSTACK)]
 ENDERECO = str(CFG.get("endereco") or "https://marcoscacau.github.io").rstrip("/")
+# identidade do autor para o Google (schema.org): a mesma pessoa no site e nas redes
+AUTOR_ID = ENDERECO + "/sobre/#marcos-cacau"
+MESMAS_REDES = [SUBSTACK, X_URL, INSTAGRAM, GITHUB, THREADS]
 
 
 def rota(i):
@@ -486,10 +491,10 @@ boas = porslug.get("sejam-bem-vindos")
 redes_sobre = "".join(f'<a class="rede" href="{u}" target="_blank" rel="noopener">{IC[k]}<span>{e(n)} · {e(h)}</span></a>' for k, n, h, u in REDES)
 sobre = f'''<section class="vista" id="sobre">
   <article class="folha post">
-    <div class="sobre-cab"><img src="img/{FOTO}" alt="Foto de Marcos Vinicius, o Cacau" data-tam="130px"><div>
-      <span class="kicker">Sobre</span><h1 class="titulo-post">Marcos Vinicius, o Cacau</h1><p class="linha-fina">{e(BIO)}</p>
+    <div class="sobre-cab"><img src="img/{FOTO}" alt="Foto de Marcos Vinicius Lima de Jesus, o Cacau" data-tam="130px"><div>
+      <span class="kicker">Sobre</span><h1 class="titulo-post">Marcos Vinicius Lima de Jesus, o Cacau</h1><p class="linha-fina">{e(BIO)}</p>
       <div class="redes">{redes_sobre}</div></div></div>
-    <div class="corpo">{boas["html"] if boas else ""}</div>
+    <div class="corpo"><p>Sou Marcos Cacau — Marcos Vinicius Lima de Jesus, conhecido como Cacau.</p>{boas["html"] if boas else ""}</div>
   </article>
   {assinar()}
 </section>'''
@@ -498,6 +503,7 @@ sobre = f'''<section class="vista" id="sobre">
 GOAT = str(CFG.get("goatcounter") or "").strip()
 CUSDIS = str(CFG.get("cusdis_app_id") or "").strip()
 GOOGLE = str(CFG.get("google_verificacao") or "").strip()
+ADSENSE = str(CFG.get("adsense") or "").strip()   # ca-pub-...; vazio = nenhum anúncio nem ads.txt
 
 
 def comentarios(p):
@@ -641,16 +647,16 @@ def caminhos(h):
 
 
 # título, resumo e imagem de cada página (o que aparece no Google e na prévia dos links)
-info = {"inicio": ("Cacau — Física, Ficção e Teologia", BIO, None), "sobre": ("Sobre · Cacau", BIO, FOTO),
-        "notas": ("Notas curtas · Cacau", "Pensamentos rápidos, entre um texto e outro.", NOTAS[0]["imagem"] if NOTAS else None),
-        "biblioteca": ("Biblioteca · Cacau", "Resumos de livros.", LIVROS[0]["capa"] if LIVROS else None),
-        "links": ("Cacau · links", BIO, FOTO), "contato": ("Contato · Cacau", "Fale com Marcos Vinicius, o Cacau.", FOTO), "privacidade": ("Política de Privacidade · Cacau", "Como este site trata dados de quem visita.", None), "jogos": ("Jogos · Cacau", "Palavras cruzadas, caça-palavras, sudoku, forca, memória e termo diários, com física, literatura e teologia.", FOTO), "painel": ("Painel · Cacau", "Visitas e curtidas.", None)}
+info = {"inicio": ("Marcos Cacau — Física, Ficção e Teologia", BIO, None), "sobre": ("Sobre Marcos Vinicius Lima de Jesus (Cacau)", BIO, FOTO),
+        "notas": ("Notas curtas · Marcos Cacau", "Pensamentos rápidos, entre um texto e outro.", NOTAS[0]["imagem"] if NOTAS else None),
+        "biblioteca": ("Biblioteca · Marcos Cacau", "Resumos de livros.", LIVROS[0]["capa"] if LIVROS else None),
+        "links": ("Marcos Cacau · links", BIO, FOTO), "contato": ("Contato · Marcos Cacau", "Fale com Marcos Vinicius Lima de Jesus, o Cacau.", FOTO), "privacidade": ("Política de Privacidade · Marcos Cacau", "Como este site trata dados de quem visita.", None), "jogos": ("Jogos · Marcos Cacau", "Palavras cruzadas, caça-palavras, sudoku, forca, memória e termo diários, com física, literatura e teologia.", FOTO), "painel": ("Painel · Marcos Cacau", "Visitas e curtidas.", None)}
 for t in ORDEM_TEMAS:
-    info[slugt(t)] = (f"{t} · Cacau", DESCRICAO_TEMA.get(t) or f"Textos de {t.lower()} de Marcos Vinicius (Cacau).", None)
+    info[slugt(t)] = (f"{t} · Marcos Cacau", DESCRICAO_TEMA.get(t) or f"Textos de {t.lower()} de Marcos Cacau (Marcos Vinicius Lima de Jesus).", None)
 for p in posts:
-    info[p["slug"]] = (f'{p["titulo"]} · Cacau', p["sub"] or linha(p, 160), p["capa"])
+    info[p["slug"]] = (f'{p["titulo"]} · Marcos Cacau', p["sub"] or linha(p, 160), p["capa"])
 for l in LIVROS:
-    info[l["slug"]] = (f'{l["titulo"]} — resumo · Cacau', l["resumo"][:160], l["capa"])
+    info[l["slug"]] = (f'{l["titulo"]} — resumo · Marcos Cacau', l["resumo"][:160], l["capa"])
 
 menu = "".join(f'<a href="#{slugt(t)}">{e(t)}</a>' for t in ORDEM_TEMAS)
 menu += ('<a href="#biblioteca">Biblioteca</a>' if TEM_LIVROS else "") + ('<a href="#notas">Notas</a>' if TEM_NOTAS else "") + '<a href="#jogos">Jogos</a>'
@@ -695,11 +701,20 @@ def pagina(i, corpo):
         p = porslug[i]
         extra = (f'<meta property="article:published_time" content="{p["data"]}">\n'
                  f'<script type="application/ld+json">{{"@context":"https://schema.org","@type":"Article","headline":{json.dumps(p["titulo"], ensure_ascii=False)},'
-                 f'"datePublished":"{p["data"]}","author":{{"@type":"Person","name":"Marcos Vinicius (Cacau)"}},'
+                 f'"datePublished":"{p["data"]}","author":{{"@type":"Person","@id":"{AUTOR_ID}","name":"Marcos Vinicius Lima de Jesus","alternateName":["Cacau","Marcos Cacau"],"url":"{ENDERECO}/sobre/"}},'
                  f'"image":"{ENDERECO}/img/{imagem}","mainEntityOfPage":"{url}"}}</script>')
     elif i == "inicio":                                   # o Google pode mostrar uma caixa de busca do site
-        extra = (f'<script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"Cacau","url":"{ENDERECO}/",'
+        extra = (f'<script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"Marcos Cacau","alternateName":"Cacau","url":"{ENDERECO}/",'
+                 f'"author":{{"@type":"Person","@id":"{AUTOR_ID}","name":"Marcos Vinicius Lima de Jesus","alternateName":["Cacau","Marcos Cacau"],"url":"{ENDERECO}/sobre/"}},'
                  f'"potentialAction":{{"@type":"SearchAction","target":"{ENDERECO}/?busca={{q}}","query-input":"required name=q"}}}}</script>')
+    elif i == "sobre":                                    # perfil do autor: liga o site às redes (sameAs)
+        pessoa = {"@type": "Person", "@id": AUTOR_ID, "name": "Marcos Vinicius Lima de Jesus",
+                  "alternateName": ["Cacau", "Marcos Cacau"], "url": ENDERECO + "/sobre/",
+                  "image": f"{ENDERECO}/img/{FOTO}" if FOTO else None, "sameAs": MESMAS_REDES}
+        pessoa = {k: v for k, v in pessoa.items() if v}
+        extra = ('<script type="application/ld+json">'
+                 + json.dumps({"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": pessoa}, ensure_ascii=False)
+                 + "</script>")
     elif i == "painel":
         extra = '<meta name="robots" content="noindex, nofollow">'
     conta = "" if i in ("painel", "erro") else f' data-conta="{chave_visita(i)}"'
@@ -711,8 +726,9 @@ def pagina(i, corpo):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(titulo)}</title>
 <meta name="description" content="{e(desc)}">
+<meta name="author" content="Marcos Vinicius Lima de Jesus (Marcos Cacau)">
 <link rel="canonical" href="{url}">
-<meta property="og:site_name" content="Cacau">
+{"".join(f'<link rel="me" href="{e(u)}">' + chr(10) for u in MESMAS_REDES)}<meta property="og:site_name" content="Marcos Cacau">
 <meta property="og:type" content="{tipo}">
 <meta property="og:title" content="{e(titulo)}">
 <meta property="og:description" content="{e(desc)}">
@@ -722,6 +738,7 @@ def pagina(i, corpo):
 <meta name="twitter:card" content="summary_large_image">
 {extra}
 {f'<meta name="google-site-verification" content="{e(GOOGLE)}">' if GOOGLE else ""}
+{f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={e(ADSENSE)}" crossorigin="anonymous"></script>' if ADSENSE and i not in ("painel", "links") else ""}
 {ICONES.replace('href="', 'href="/')}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -773,11 +790,15 @@ open(os.path.join(SITE, "busca.json"), "w", encoding="utf-8").write(json.dumps(i
 # mapa do site e robots, para o Google
 datas = {p["slug"]: p["data"] for p in posts}
 datas.update({l["slug"]: l["data"] for l in LIVROS if l["data"]})
+# as páginas de livro da biblioteca ficam fora do sitemap por ora (continuam acessíveis no site):
+# num domínio novo, concentrar o rastreamento inicial nos textos. Para reverter, tirar o filtro livro- abaixo.
 urls = "".join(f'<url><loc>{ENDERECO}{rota(i)}</loc>{f"<lastmod>{datas[i]}</lastmod>" if datas.get(i) else ""}</url>'
-               for i in sorted(ids, key=lambda x: (x != "inicio", rota(x))) if i not in ("links", "painel"))
+               for i in sorted(ids, key=lambda x: (x != "inicio", rota(x))) if i not in ("links", "painel") and not i.startswith("livro-"))
 open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8").write(
     f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 open(os.path.join(SITE, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /painel/\nSitemap: {ENDERECO}/sitemap.xml\n")
+if ADSENSE:   # prova para o AdSense de que o inventário é do dono da conta
+    open(os.path.join(SITE, "ads.txt"), "w").write(f"google.com, {ADSENSE.removeprefix('ca-')}, DIRECT, f08c47fec0942fa0\n")
 open(os.path.join(SITE, indexnow.CHAVE + ".txt"), "w").write(indexnow.CHAVE)   # prova para o Bing de que o site é seu
 open(os.path.join(SITE, ".nojekyll"), "w").close()
 print("ok:", len(vistas), "páginas ·", len(posts), "textos ·", len(NOTAS), "notas ·", len(LIVROS), "livros")

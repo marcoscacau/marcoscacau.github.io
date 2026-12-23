@@ -16,4 +16,9 @@ destaques: 5
 substack: https://marcoscacau.substack.com
 instagram: https://www.instagram.com/marcos_cacau/
 x: https://x.com/leitordamanha
+github: https://github.com/marcoscacau
+threads: https://www.threads.net/@marcos_cacau
+# Preencher quando tiver os valores (vazio = nada é injetado no site):
+google_verificacao: ""   # código da meta do Google Search Console
+adsense: ""              # publisher ID do AdSense, no formato ca-pub-XXXXXXXXXXXXXXXX
 endereco: https://marcoscacau.com.br
