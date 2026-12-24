@@ -130,13 +130,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acento); outlin
 .prateleira { scroll-margin-top: 96px; }
 .prateleira .etiqueta small { font: 400 .8rem var(--ui); color: var(--suave); }
 .livro { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
-.livro-capa { display: block; aspect-ratio: 2 / 3; border-radius: 6px 14px 14px 6px; overflow: hidden; background: var(--ceu);
+.livro-capa { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 6px 14px 14px 6px; overflow: hidden; background: var(--ceu);
   box-shadow: 0 1px 2px rgba(31, 36, 48, .12), 0 10px 24px rgba(31, 36, 48, .16), inset 4px 0 0 rgba(0, 0, 0, .06); transition: transform .3s ease; }
 .livro-capa img { width: 100%; height: 100%; object-fit: cover; }
 .livro:hover .livro-capa { transform: translateY(-4px); }
 .sem-capa { height: 100%; display: grid; place-items: center; text-align: center; padding: 1rem; font-family: var(--titulo); font-weight: 900; font-size: 1.05rem; background: linear-gradient(160deg, var(--lavanda), var(--pessego)); color: var(--tinta); }
 .livro-tit { font-family: var(--titulo); font-weight: 800; font-size: 1rem; line-height: 1.25; margin-top: .45rem; }
 .livro-autor { font-size: .82rem; color: var(--suave); }
+.selo-indicacao { position: absolute; top: .55rem; right: .55rem; z-index: 2; display: inline-flex; align-items: center;
+  padding: .3rem .58rem; border: 1px solid rgba(255, 255, 255, .82); border-radius: 999px; color: #fff;
+  font: 800 .72rem/1 var(--ui); letter-spacing: .01em; white-space: nowrap; box-shadow: 0 3px 10px rgba(31, 36, 48, .28); }
+.selo-indicacao.indico { background: #16794c; }
+.selo-indicacao.nao-indico { background: #b42318; }
+.selo-indicacao.pagina { position: static; font-size: .78rem; padding: .38rem .68rem; }
+.selo-favorito { position: absolute; top: .55rem; left: .55rem; z-index: 2; display: inline-flex; align-items: center; gap: .28rem;
+  padding: .3rem .58rem; border: 1px solid rgba(255, 255, 255, .82); border-radius: 999px; background: #7c3aed; color: #fff;
+  font: 800 .72rem/1 var(--ui); letter-spacing: .01em; white-space: nowrap; box-shadow: 0 3px 10px rgba(31, 36, 48, .28); }
+.selo-favorito.pagina { position: static; font-size: .78rem; padding: .38rem .68rem; }
+.livro-avaliacao { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .75rem; }
+.estrelas { display: inline-flex; gap: .12em; white-space: nowrap; }
+.estrelas.estante { align-self: flex-start; font-size: .95rem; line-height: 1; margin-top: .08rem; letter-spacing: 0; }
 .livro-cab { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 2.2rem; align-items: start; max-width: 54rem; margin: 0 auto 2.4rem; }
 .livro-capa.grande { border-radius: 6px 16px 16px 6px; }
 .livro-info { min-width: 0; display: flex; flex-direction: column; gap: .55rem; align-items: flex-start; }
@@ -420,6 +433,10 @@ dialog.busca::backdrop { background: rgba(31, 36, 48, .45); backdrop-filter: blu
   .temas-tiles::-webkit-scrollbar { display: none; }
   .tema-tile { scroll-snap-align: start; }
   .estante { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .selo-indicacao { top: .42rem; right: .42rem; padding: .26rem .5rem; font-size: .66rem; }
+  .selo-indicacao.pagina { font-size: .74rem; padding: .34rem .62rem; }
+  .selo-favorito { top: .42rem; left: .42rem; padding: .26rem .5rem; font-size: .66rem; }
+  .selo-favorito.pagina { font-size: .74rem; padding: .34rem .62rem; }
   .livro-cab { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
   .livro-capa.grande { width: 60%; }
   .etiqueta .ver { font-size: .76rem; }

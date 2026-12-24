@@ -4,6 +4,8 @@ autor: Nikolai Gógol
 ano: '1835'
 tema: Literatura
 nota: ''
+indicacao: ''
+favorito: true
 frase: O diário de um funcionário invisível que decide ser rei.
 capa: /conteudo/imagens/livro-diario-de-um-louco.jpg
 isbn: '9780451529541'

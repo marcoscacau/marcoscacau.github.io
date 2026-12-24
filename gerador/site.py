@@ -278,13 +278,31 @@ def mosaico_tema(t):
     return f'<a class="tema-tile" href="#{slugt(t)}">{img}<span><b>{e(t)}</b><small>{rotulo}</small></span></a>'
 
 
+def selo_indicacao(l, pagina=False):
+    indicacao = l.get("indicacao") or ""
+    if indicacao not in ("Indico", "Não indico"):
+        return ""
+    classe = "indico" if indicacao == "Indico" else "nao-indico"
+    extra = " pagina" if pagina else ""
+    return f'<span class="selo-indicacao {classe}{extra}" aria-label="Indicação do Cacau: {indicacao}">{indicacao}</span>'
+
+
+def selo_favorito(l, pagina=False):
+    if not l.get("favorito"):
+        return ""
+    extra = " pagina" if pagina else ""
+    return f'<span class="selo-favorito{extra}" aria-label="Favorito do Cacau"><span aria-hidden="true">♥</span> Favorito</span>'
+
+
 def capa_livro(l):
     img = f'<img src="mini/{l["capa"]}" alt="Capa de {e(l["titulo"])}" loading="lazy">' if l["capa"] else f'<span class="sem-capa">{e(l["titulo"])}</span>'
-    return f'<a class="livro" href="#{l["slug"]}"><span class="livro-capa">{img}</span><span class="livro-tit">{e(l["titulo"])}</span><span class="livro-autor">{e(l["autor"])}</span></a>'
+    estrelas_estante = estrelas(l["nota"], "estante") if l["nota"] else ""
+    return f'<a class="livro" href="#{l["slug"]}"><span class="livro-capa">{img}{selo_favorito(l)}{selo_indicacao(l)}</span><span class="livro-tit">{e(l["titulo"])}</span><span class="livro-autor">{e(l["autor"])}</span>{estrelas_estante}</a>'
 
 
-def estrelas(n):
-    return f'<span class="estrelas" aria-label="Nota {n} de 5">' + "".join(f'<span class="{"on" if i < n else ""}">★</span>' for i in range(5)) + "</span>"
+def estrelas(n, extra=""):
+    classe = f"estrelas {extra}".strip()
+    return f'<span class="{classe}" aria-label="Nota {n} de 5">' + "".join(f'<span class="{"on" if i < n else ""}" aria-hidden="true">★</span>' for i in range(5)) + "</span>"
 
 
 def cartao_nota(n):
@@ -405,7 +423,7 @@ if TEM_LIVROS:
         <span class="kicker">{e(l["colecao"]) + (f" · volume {int(l['ordem'])}" if 1 <= l["ordem"] < 999 and l["colecao"] != l["autor"] and "Cury" not in l["colecao"] else "") if l["colecao"] else "Biblioteca"}{" · " + e(l["tema"]) if l["tema"] else ""}</span>
         <h1 class="titulo-post">{e(l["titulo"])}</h1>
         <p class="livro-meta">{e(meta)}</p>
-        {estrelas(l["nota"]) if l["nota"] else ""}
+        {f'<div class="livro-avaliacao">{selo_favorito(l, pagina=True)}{selo_indicacao(l, pagina=True)}{estrelas(l["nota"]) if l["nota"] else ""}</div>' if l.get("favorito") or l.get("indicacao") or l["nota"] else ""}
         {f'<p class="livro-frase">{e(l["frase"])}</p>' if l["frase"] else ""}
         <div class="acoes-mini">{curtir(l, "pequeno")}{compartilhar(l["slug"], l["titulo"], pequeno=True)}</div>
       </div>
