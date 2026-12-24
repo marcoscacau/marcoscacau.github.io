@@ -127,7 +127,7 @@ content:
       template: "{livro}.md"
       field: false
     view:
-      fields: [livro, autor, nota, publicar]
+      fields: [livro, autor, nota, indicacao, favorito, publicar]
       primary: livro
       default:
         sort: data
@@ -161,6 +161,17 @@ content:
         type: select
         options:
           values: ["1", "2", "3", "4", "5"]
+      - name: indicacao
+        label: Indicação (selo na capa)
+        description: Selo manual do Cacau. Deixe em branco para não mostrar selo; não é calculado pela nota.
+        type: select
+        options:
+          values: ["Indico", "Não indico"]
+      - name: favorito
+        label: Favorito do Cacau
+        description: Mostra o selo “♥ Favorito” na capa e na página do livro.
+        type: boolean
+        default: false
       - name: frase
         label: O livro em uma frase
         type: text

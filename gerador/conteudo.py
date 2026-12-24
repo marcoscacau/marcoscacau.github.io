@@ -175,6 +175,8 @@ def livros(img):
         except (TypeError, ValueError):
             nota = 0
         h = img.no_html(md_html(corpo))
+        indicacao_bruta = str(m.get("indicacao") or "").strip().lower()
+        indicacao = {"indico": "Indico", "não indico": "Não indico", "nao indico": "Não indico"}.get(indicacao_bruta, "")
         frase = str(m.get("frase") or "")
         try:
             ordem = float(m["ordem"]) if m.get("ordem") not in (None, "") else 999
@@ -182,6 +184,6 @@ def livros(img):
             ordem = 999
         res.append(dict(slug="livro-" + nome, titulo=str(m.get("livro") or nome), autor=str(m.get("autor") or ""),
                         colecao=str(m.get("colecao") or "").strip(), ordem=ordem,
-                        ano=str(m.get("ano") or ""), tema=m.get("tema") or "", nota=nota, frase=frase,
+                        ano=str(m.get("ano") or ""), tema=m.get("tema") or "", nota=nota, indicacao=indicacao, favorito=m.get("favorito") is True or str(m.get("favorito") or "").strip().lower() in ("true", "sim", "1"), frase=frase,
                         data=data_str(m.get("data")), capa=img(m.get("capa")), html=h, resumo=frase or texto_puro(h)[:200]))
     return sorted(res, key=lambda x: x["data"], reverse=True)
