@@ -1,0 +1,32 @@
+/* ============================================================
+   Bonequinho do Cacau no canto inferior direito (permanente).
+   Nasceu de Papai Noel na semana do Natal de 2026; ele decidiu
+   que o bonequinho fica e só muda a roupa. Mesmos tamanhos da
+   versão de Natal: 92px no desktop, 64px no celular.
+   ============================================================ */
+.bonequinho-cacau {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  width: 92px;
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(31, 36, 48, .18));
+  transform-origin: 50% 100%;
+  animation: bonequinho-balanca 1.6s ease-in-out infinite alternate;
+}
+.bonequinho-cacau img { display: block; width: 100%; height: auto; }
+@keyframes bonequinho-balanca {
+  from { transform: translateY(0) rotate(-2deg); }
+  to   { transform: translateY(-3px) rotate(2deg); }
+}
+@media (max-width: 640px) {
+  .bonequinho-cacau { width: 64px; right: 8px; bottom: 6px; }
+}
+@media (max-width: 340px) {
+  .bonequinho-cacau { display: none; }
+}
+/* quem prefere menos movimento: o bonequinho fica, sem acenar */
+@media (prefers-reduced-motion: reduce) {
+  .bonequinho-cacau { animation: none; }
+}
