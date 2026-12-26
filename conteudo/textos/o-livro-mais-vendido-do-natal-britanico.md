@@ -2,7 +2,8 @@
 titulo: 'O livro mais vendido do Natal britânico não é um romance: é um sudoku de assassinato'
 subtitulo: 'O número um de Natal no Reino Unido é Murdoku, de M. Garand: 80 enigmas em que você usa lógica de sudoku para posicionar os suspeitos na planta da cena do crime e descobrir o assassino.'
 data: '2026-12-24'
-temas: []
+temas:
+- Radar Literário
 capa: /conteudo/imagens/3734db702641.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/o-livro-mais-vendido-do-natal-britanico

@@ -2,7 +2,8 @@
 titulo: Morreu Michael Holroyd, o homem que provou que biografia também é literatura
 subtitulo: Michael Holroyd morreu em 21 de dezembro, aos 91 anos.
 data: '2026-12-26'
-temas: []
+temas:
+- Radar Literário
 capa: /conteudo/imagens/6c747b70e238.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/morreu-michael-holroyd-o-homem-que

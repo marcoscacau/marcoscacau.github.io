@@ -2,7 +2,8 @@
 titulo: 'Clarice passou o suspense: A hora da estrela é o livro mais vendido do Brasil'
 subtitulo: A hora da estrela, de Clarice Lispector, chegou ao primeiro lugar geral da Lista Nielsen-PublishNews pela primeira vez em 2026.
 data: '2026-12-25'
-temas: []
+temas:
+- Radar Literário
 capa: /conteudo/imagens/16732f2a34e7.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/clarice-passou-o-suspense-a-hora

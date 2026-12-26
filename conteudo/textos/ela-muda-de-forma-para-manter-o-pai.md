@@ -2,7 +2,8 @@
 titulo: 'Ela muda de forma para manter o pai vivo: Mestra, de Madeline Miller, chegou ao Brasil'
 subtitulo: A Planeta Minotauro lançou no Brasil Mestra, conto de 80 páginas de Madeline Miller — a autora de A canção de Aquiles e Circe — com tradução de Isadora Prospero, por R$ 42,90.
 data: '2026-12-25'
-temas: []
+temas:
+- Radar Literário
 capa: /conteudo/imagens/e8ed31724f5e.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/ela-muda-de-forma-para-manter-o-pai

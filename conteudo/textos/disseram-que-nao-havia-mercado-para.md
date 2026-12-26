@@ -2,7 +2,8 @@
 titulo: Disseram que não havia mercado para o romance dela. A Netflix fez 24 milhões de views
 subtitulo: Sue Nyathi é a Personalidade Literária do Ano de 2026 do Brittle Paper.
 data: '2026-12-25'
-temas: []
+temas:
+- Radar Literário
 capa: /conteudo/imagens/fc4fde3266ce.jpg
 publicar: true
 substack: https://marcoscacau.substack.com/p/disseram-que-nao-havia-mercado-para
