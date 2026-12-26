@@ -678,7 +678,7 @@ for l in LIVROS:
 
 menu = "".join(f'<a href="#{slugt(t)}">{e(t)}</a>' for t in ORDEM_TEMAS)
 menu += ('<a href="#biblioteca">Biblioteca</a>' if TEM_LIVROS else "") + ('<a href="#notas">Notas</a>' if TEM_NOTAS else "") + '<a href="#jogos">Jogos</a>'
-NATAL = True   # efeito temporário da semana do Natal de 2026 (neve, luzinhas, gorro no logo, Papai Noel e mensagens de Natal ao completar os jogos); desligar depois: NATAL = False
+NATAL = False   # efeito da semana do Natal (neve, luzinhas, gorro no logo, bonequinho de Papai Noel e mensagens de Natal nos jogos); religar no próximo Natal: NATAL = True. Desligado, o bonequinho continua no canto, de roupa normal (bonequinho.css/js)
 CSS = open(os.path.join(S, "site.css"), encoding="utf-8").read() + "\n" + open(os.path.join(S, "jogos.css"), encoding="utf-8").read()
 JS = open(os.path.join(S, "site.js"), encoding="utf-8").read() + "\n" + open(os.path.join(S, "jogos.js"), encoding="utf-8").read()
 if NATAL:
@@ -686,6 +686,10 @@ if NATAL:
     CSS += "\n" + open(os.path.join(S, "natal-jogos.css"), encoding="utf-8").read()
     JS += "\n" + open(os.path.join(S, "natal-jogos.js"), encoding="utf-8").read()
     JS += "\n" + open(os.path.join(S, "natal.js"), encoding="utf-8").read()
+else:
+    # fora do Natal, o bonequinho fica no canto de roupa normal
+    CSS += "\n" + open(os.path.join(S, "bonequinho.css"), encoding="utf-8").read()
+    JS += "\n" + open(os.path.join(S, "bonequinho.js"), encoding="utf-8").read()
 VER = hashlib.sha1((CSS + JS).encode()).hexdigest()[:8]                  # muda o nome quando o visual muda (sem cache velho)
 open(os.path.join(SITE, "site.css"), "w", encoding="utf-8", newline="\n").write(CSS)
 open(os.path.join(SITE, "site.js"), "w", encoding="utf-8", newline="\n").write(JS)
